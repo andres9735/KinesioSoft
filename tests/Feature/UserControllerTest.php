@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\RoleEnum;
 use App\Models\Paciente;
 use App\Models\User;
+use App\Services\RolesPermisos\ConciliarIdentidadRolesService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role;
@@ -27,12 +28,24 @@ class UserControllerTest extends TestCase
         Role::findOrCreate(RoleEnum::PACIENTE->value, 'web');
     }
 
+    private function cambiarRolRevisado(User $actor, User $usuario, RoleEnum $destino)
+    {
+        app(ConciliarIdentidadRolesService::class)->ejecutar([], true);
+        $antes = $usuario->fresh()->roles->pluck('id')->all();
+        $rol = \App\Models\Role::findByName($destino->value, 'web');
+        $revision = $this->actingAs($actor)->post(route('usuarios.roles.revisar', $usuario), ['rol_id' => $rol->id])->assertOk();
+        $this->assertSame($antes, $usuario->fresh()->roles->pluck('id')->all());
+        $this->withCookie(config('session.cookie'), session()->getId());
+
+        return $this->put(route('usuarios.roles.confirmar', $usuario), ['contexto' => $revision->viewData('contexto')]);
+    }
+
     private function superadmin(): User
     {
         $user = User::factory()->create([
             'name' => 'Super',
             'apellido' => 'Admin',
-            'email' => 'superadmin_' . uniqid() . '@example.com',
+            'email' => 'superadmin_'.uniqid().'@example.com',
             'activo' => true,
         ]);
 
@@ -46,7 +59,7 @@ class UserControllerTest extends TestCase
         $user = User::factory()->create([
             'name' => 'Admin',
             'apellido' => 'Sistema',
-            'email' => 'admin_' . uniqid() . '@example.com',
+            'email' => 'admin_'.uniqid().'@example.com',
             'activo' => true,
         ]);
 
@@ -60,7 +73,7 @@ class UserControllerTest extends TestCase
         $user = User::factory()->create([
             'name' => 'Paciente',
             'apellido' => 'Prueba',
-            'email' => 'paciente_' . uniqid() . '@example.com',
+            'email' => 'paciente_'.uniqid().'@example.com',
             'activo' => true,
         ]);
 
@@ -74,7 +87,7 @@ class UserControllerTest extends TestCase
         $user = User::factory()->create([
             'name' => 'Kinesio',
             'apellido' => 'Prueba',
-            'email' => 'kinesio_' . uniqid() . '@example.com',
+            'email' => 'kinesio_'.uniqid().'@example.com',
             'activo' => true,
         ]);
 
@@ -694,12 +707,7 @@ class UserControllerTest extends TestCase
 
         $this->assertNull($user->paciente);
 
-        $response = $this->actingAs($admin)->put(route('usuarios.update', $user), [
-            'name' => $user->name,
-            'apellido' => $user->apellido,
-            'email' => $user->email,
-            'rol' => RoleEnum::PACIENTE->value,
-        ]);
+        $response = $this->cambiarRolRevisado($admin, $user, RoleEnum::PACIENTE);
 
         $response->assertRedirect(route('usuarios.index'));
         $response->assertSessionHas('success');
@@ -721,12 +729,7 @@ class UserControllerTest extends TestCase
         $superadmin = $this->superadmin();
         $admin = $this->admin();
 
-        $response = $this->actingAs($superadmin)->put(route('usuarios.update', $admin), [
-            'name' => $admin->name,
-            'apellido' => $admin->apellido,
-            'email' => $admin->email,
-            'rol' => RoleEnum::PACIENTE->value,
-        ]);
+        $response = $this->cambiarRolRevisado($superadmin, $admin, RoleEnum::PACIENTE);
 
         $response->assertRedirect(route('usuarios.index'));
         $response->assertSessionHas('success');

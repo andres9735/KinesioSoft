@@ -10,6 +10,7 @@ use App\Http\Controllers\AuditoriaController;
 use App\Http\Controllers\BloqueoAgendaController;
 use App\Http\Controllers\CambioDuracionAgendaController;
 use App\Http\Controllers\CatalogoController;
+use App\Http\Controllers\CatalogoPermisosController;
 use App\Http\Controllers\CategoriaClinicaController;
 use App\Http\Controllers\ColegioEmisorController;
 use App\Http\Controllers\ConfiguracionAgendaController;
@@ -20,6 +21,8 @@ use App\Http\Controllers\EjercicioDomiciliarioController;
 use App\Http\Controllers\EnlaceAsistenciaTurnoController;
 use App\Http\Controllers\EspecialidadKinesiologiaController;
 use App\Http\Controllers\GeografiaController;
+use App\Http\Controllers\GestionPermisoController;
+use App\Http\Controllers\GestionRolController;
 use App\Http\Controllers\HistoriaClinicaDesdeTurnoController;
 use App\Http\Controllers\HistorialConfiguracionAgendaController;
 use App\Http\Controllers\JurisdiccionController;
@@ -28,9 +31,12 @@ use App\Http\Controllers\MisTurnosController;
 use App\Http\Controllers\OfertaAdelantoController;
 use App\Http\Controllers\PerfilKinesiologaController;
 use App\Http\Controllers\PerfilPacienteController;
+use App\Http\Controllers\PermisosEfectivosUsuarioController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PruebaFuncionalController;
 use App\Http\Controllers\RevisionDeclaracionSaludController;
+use App\Http\Controllers\RolController;
+use App\Http\Controllers\RolesUsuarioController;
 use App\Http\Controllers\SolicitarTurnoController;
 use App\Http\Controllers\TecnicaTerapeuticaController;
 use App\Http\Controllers\TipoEquipoTerapeuticoController;
@@ -294,8 +300,8 @@ Route::middleware([
 Route::middleware([
     'auth',
     'perfil.completo',
-    'admin.or.superadmin',
     'verified',
+    'admin.or.superadmin',
 ])->group(function () {
 
     Route::get('/alertas/recordatorios', AlertasRecordatorioController::class)
@@ -325,6 +331,39 @@ Route::middleware([
 
     Route::get('/usuarios', [UserController::class, 'index'])
         ->name('usuarios.index');
+
+    Route::get('/roles', [RolController::class, 'index'])->name('roles.index');
+    Route::get('/roles/crear', [RolController::class, 'create'])->name('roles.create');
+    Route::post('/roles/revisar-creacion', [RolController::class, 'review'])->name('roles.review');
+    Route::post('/roles', [RolController::class, 'store'])->name('roles.store');
+    Route::get('/roles/{rol}', [RolController::class, 'show'])->whereNumber('rol')->name('roles.show');
+    Route::get('/permisos', CatalogoPermisosController::class)->name('permisos.index');
+    Route::prefix('permisos')->name('permisos.')->controller(GestionPermisoController::class)->group(function () {
+        Route::get('/crear', 'formulario')->name('crear.formulario');
+        Route::post('/crear/revisar', 'revisar')->name('crear.revisar');
+        Route::post('/', 'confirmar')->name('crear.confirmar');
+        Route::get('/{permiso}', 'detalle')->whereNumber('permiso')->name('detalle');
+        Route::get('/{permiso}/editar', 'formulario')->whereNumber('permiso')->name('editar.formulario');
+        Route::post('/{permiso}/editar/revisar', 'revisar')->whereNumber('permiso')->name('editar.revisar');
+        Route::put('/{permiso}', 'confirmar')->whereNumber('permiso')->name('editar.confirmar');
+        Route::get('/{permiso}/baja', 'formulario')->whereNumber('permiso')->name('baja.formulario');
+        Route::post('/{permiso}/baja/revisar', 'revisar')->whereNumber('permiso')->name('baja.revisar');
+        Route::delete('/{permiso}', 'confirmar')->whereNumber('permiso')->name('baja.confirmar');
+    });
+
+    Route::get('/roles/{rol}/renombrar', [GestionRolController::class, 'renombrar'])->whereNumber('rol')->name('roles.renombrar.formulario');
+    Route::post('/roles/{rol}/renombrar/revisar', [GestionRolController::class, 'revisarRenombrado'])->whereNumber('rol')->name('roles.renombrar.revisar');
+    Route::put('/roles/{rol}', [GestionRolController::class, 'confirmarRenombrado'])->whereNumber('rol')->name('roles.renombrar.confirmar');
+    Route::get('/roles/{rol}/baja', [GestionRolController::class, 'baja'])->whereNumber('rol')->name('roles.baja.formulario');
+    Route::post('/roles/{rol}/baja/revisar', [GestionRolController::class, 'revisarBaja'])->whereNumber('rol')->name('roles.baja.revisar');
+    Route::delete('/roles/{rol}', [GestionRolController::class, 'confirmarBaja'])->whereNumber('rol')->name('roles.baja.confirmar');
+    Route::get('/roles/{rol}/permisos', [GestionRolController::class, 'permisos'])->whereNumber('rol')->name('roles.permisos.formulario');
+    Route::post('/roles/{rol}/permisos/revisar', [GestionRolController::class, 'revisarPermisos'])->whereNumber('rol')->name('roles.permisos.revisar');
+    Route::put('/roles/{rol}/permisos', [GestionRolController::class, 'confirmarPermisos'])->whereNumber('rol')->name('roles.permisos.confirmar');
+    Route::get('/usuarios/{user}/roles', [RolesUsuarioController::class, 'edit'])->whereNumber('user')->name('usuarios.roles.edit');
+    Route::post('/usuarios/{user}/roles/revisar', [RolesUsuarioController::class, 'review'])->whereNumber('user')->name('usuarios.roles.revisar');
+    Route::put('/usuarios/{user}/roles', [RolesUsuarioController::class, 'update'])->whereNumber('user')->name('usuarios.roles.confirmar');
+    Route::get('/usuarios/{user}/permisos-efectivos', PermisosEfectivosUsuarioController::class)->whereNumber('user')->name('usuarios.permisos-efectivos');
 
     Route::get('/usuarios/crear', [UserController::class, 'create'])
         ->name('usuarios.create');

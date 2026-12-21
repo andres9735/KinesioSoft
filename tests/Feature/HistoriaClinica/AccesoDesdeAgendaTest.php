@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\Support\CreaPerfilesUc07;
 use Tests\TestCase;
@@ -262,7 +263,8 @@ class AccesoDesdeAgendaTest extends TestCase
         $this->seed(PermisoHistoriaClinicaSeeder::class);
         $this->assertFalse($otra->user->checkPermissionTo(TurnoPolicy::PERMISO_CONSULTAR_HISTORIA_CLINICA, 'web'));
         $this->assertFalse($otra->user->checkPermissionTo(TurnoPolicy::PERMISO_ABRIR_HISTORIA_CLINICA, 'web'));
-        $this->assertDatabaseCount('permissions', 3);
+        $this->assertDatabaseCount('permissions', 5);
+        $this->assertSame(3, Permission::where('name', 'like', 'historias-clinicas.%')->count());
         $this->assertDatabaseHas('permissions', ['name' => TurnoPolicy::PERMISO_REVISAR_DECLARACION, 'guard_name' => 'web']);
     }
 

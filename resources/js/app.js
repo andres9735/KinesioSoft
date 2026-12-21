@@ -13,6 +13,7 @@ import misTurnos from './turnos/mis-turnos';
 import agendaAtencion from './agenda/agenda-atencion';
 import revisionDeclaracion from './historia-clinica/revision-declaracion';
 import confirmacionRevision from './historia-clinica/confirmacion-revision';
+import { inicializarRevisionPermiso } from './components/revision-permiso';
 
 window.Alpine = Alpine;
 window.Swal = Swal;
@@ -31,3 +32,4 @@ Alpine.data('revisionDeclaracion', revisionDeclaracion);
 Alpine.data('confirmacionRevision', confirmacionRevision);
 
 Alpine.start();
+inicializarRevisionPermiso();

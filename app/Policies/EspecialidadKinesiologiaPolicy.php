@@ -2,22 +2,22 @@
 
 namespace App\Policies;
 
-use App\Enums\RoleEnum;
 use App\Models\EspecialidadKinesiologia;
 use App\Models\User;
+use App\Services\RolesPermisos\ResolverPermisosEfectivos;
 
 class EspecialidadKinesiologiaPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $this->puedeAdministrarCatalogos($user);
+        return $this->puedeAdministrarCatalogos($user, false);
     }
 
     public function view(
         User $user,
         EspecialidadKinesiologia $especialidad
     ): bool {
-        return $this->puedeAdministrarCatalogos($user);
+        return $this->puedeAdministrarCatalogos($user, false);
     }
 
     public function create(User $user): bool
@@ -46,11 +46,8 @@ class EspecialidadKinesiologiaPolicy
         return $this->puedeAdministrarCatalogos($user);
     }
 
-    private function puedeAdministrarCatalogos(User $user): bool
+    private function puedeAdministrarCatalogos(User $user, bool $escritura = true): bool
     {
-        return $user->hasAnyRole([
-            RoleEnum::ADMINISTRADOR->value,
-            RoleEnum::SUPERADMIN->value,
-        ]);
+        return app(ResolverPermisosEfectivos::class)->catalogos($user, $escritura, 'especialidades');
     }
 }

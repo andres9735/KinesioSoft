@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\RoleEnum;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -35,19 +34,6 @@ class UpdateUserRequest extends FormRequest
             ? $user->id
             : null;
 
-        $rolesPermitidos = $usuarioAutenticado instanceof User
-            && $usuarioAutenticado->esSuperadmin()
-            ? [
-                RoleEnum::PACIENTE->value,
-                RoleEnum::KINESIOLOGO->value,
-                RoleEnum::ADMINISTRADOR->value,
-                RoleEnum::SUPERADMIN->value,
-            ]
-            : [
-                RoleEnum::PACIENTE->value,
-                RoleEnum::KINESIOLOGO->value,
-            ];
-
         return [
             'name' => [
                 'required',
@@ -71,8 +57,9 @@ class UpdateUserRequest extends FormRequest
             ],
 
             'rol' => [
+                'sometimes',
                 'required',
-                Rule::in($rolesPermitidos),
+                'string',
             ],
         ];
     }

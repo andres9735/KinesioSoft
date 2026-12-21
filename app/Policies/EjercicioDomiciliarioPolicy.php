@@ -2,20 +2,20 @@
 
 namespace App\Policies;
 
-use App\Enums\RoleEnum;
 use App\Models\EjercicioDomiciliario;
 use App\Models\User;
+use App\Services\RolesPermisos\ResolverPermisosEfectivos;
 
 class EjercicioDomiciliarioPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $this->puedeAdministrarCatalogos($user);
+        return $this->puedeAdministrarCatalogos($user, false);
     }
 
     public function view(User $user, EjercicioDomiciliario $ejercicioDomiciliario): bool
     {
-        return $this->puedeAdministrarCatalogos($user);
+        return $this->puedeAdministrarCatalogos($user, false);
     }
 
     public function create(User $user): bool
@@ -38,11 +38,8 @@ class EjercicioDomiciliarioPolicy
         return $this->puedeAdministrarCatalogos($user);
     }
 
-    private function puedeAdministrarCatalogos(User $user): bool
+    private function puedeAdministrarCatalogos(User $user, bool $escritura = true): bool
     {
-        return $user->hasAnyRole([
-            RoleEnum::ADMINISTRADOR->value,
-            RoleEnum::SUPERADMIN->value,
-        ]);
+        return app(ResolverPermisosEfectivos::class)->catalogos($user, $escritura);
     }
 }

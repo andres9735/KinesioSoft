@@ -7,6 +7,7 @@ use App\Actions\Auditorias\ListarAuditoriasAction;
 use App\Http\Requests\FiltrarAuditoriasRequest;
 use App\Models\Auditoria;
 use App\Models\User;
+use App\Services\Auditorias\AuditoriaQueryService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -38,22 +39,22 @@ class AuditoriaController extends Controller
 
         $auditorias =
             $this->listarAuditoriasAction
-            ->ejecutar(
-                filtros: $filtros,
-                pagina: $request->integer(
-                    'page',
-                    1
-                )
-            );
+                ->ejecutar(
+                    filtros: $filtros,
+                    pagina: $request->integer(
+                        'page',
+                        1
+                    )
+                );
 
-        $eventos = Auditoria::query()
+        $eventos = app(AuditoriaQueryService::class)->limitarAmbito(Auditoria::query())
             ->whereNotNull('evento')
             ->where('evento', '<>', '')
             ->distinct()
             ->orderBy('evento')
             ->pluck('evento');
 
-        $modulos = Auditoria::query()
+        $modulos = app(AuditoriaQueryService::class)->limitarAmbito(Auditoria::query())
             ->whereNotNull('modulo')
             ->where('modulo', '<>', '')
             ->distinct()
@@ -95,10 +96,10 @@ class AuditoriaController extends Controller
         try {
             $resultado =
                 $this->exportarAuditoriasPdfAction
-                ->ejecutar(
-                    filtros: $filtros,
-                    exportador: $exportador
-                );
+                    ->ejecutar(
+                        filtros: $filtros,
+                        exportador: $exportador
+                    );
         } catch (Throwable $exception) {
             report($exception);
 
@@ -129,12 +130,10 @@ class AuditoriaController extends Controller
             $resultado['contenido'],
             200,
             [
-                'Content-Type' =>
-                'application/pdf',
+                'Content-Type' => 'application/pdf',
 
-                'Content-Disposition' =>
-                'attachment; filename="' .
-                    $resultado['nombre_archivo'] .
+                'Content-Disposition' => 'attachment; filename="'.
+                    $resultado['nombre_archivo'].
                     '"',
             ]
         );

@@ -19,6 +19,7 @@ use App\Services\HistoriaClinica\ComprobanteVistaPreviaRevision;
 use App\Services\HistoriaClinica\ContextoRevisionDeclaracion;
 use App\Services\HistoriaClinica\PrepararResultadoRevisionDeclaracion;
 use App\Services\HistoriaClinica\ResolverIntegrantesRevision;
+use App\Services\RolesPermisos\ResolverPermisosEfectivos;
 use App\Services\Turnos\ElegibilidadKinesiologaService;
 use App\Services\Turnos\TransaccionTurnoService;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -26,7 +27,6 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use LogicException;
-use Spatie\Permission\Models\Permission;
 
 final class ConfirmarRevisionDeclaracionAction
 {
@@ -186,15 +186,9 @@ final class ConfirmarRevisionDeclaracionAction
 
     private function bloquearPermisos(User $actor): void
     {
-        // Releer las concesiones Spatie bajo lock, aun con cachés de permisos previas.
-        $directos = $actor->permissions()->newPivotQuery()->orderBy('permission_id')->lockForUpdate()->get()->pluck('permission_id');
-        $ids = $directos;
-        foreach ($actor->roles->sortBy('id') as $rol) {
-            $ids = $ids->merge($rol->permissions()->newPivotQuery()->orderBy('permission_id')->lockForUpdate()->get()->pluck('permission_id'));
-        }
-        $nombres = Permission::query()->whereIn('id', $ids->unique())->orderBy('id')->lockForUpdate()->get()
-            ->where('guard_name', 'web')->pluck('name');
-        if (! $nombres->contains(TurnoPolicy::PERMISO_CONSULTAR_HISTORIA_CLINICA) || ! $nombres->contains(TurnoPolicy::PERMISO_REVISAR_DECLARACION)) {
+        $resolver = app(ResolverPermisosEfectivos::class);
+        if (! $resolver->permite($actor, TurnoPolicy::PERMISO_CONSULTAR_HISTORIA_CLINICA, true)
+            || ! $resolver->permite($actor, TurnoPolicy::PERMISO_REVISAR_DECLARACION, true)) {
             throw new AuthorizationException;
         }
     }

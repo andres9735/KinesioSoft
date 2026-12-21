@@ -8,13 +8,16 @@ use App\Models\HistoriaClinica;
 use App\Models\Turno;
 use App\Models\User;
 use App\Models\VersionDatosClinicosBase;
+use App\Policies\TurnoPolicy;
 use App\Services\Agenda\RelojAplicacion;
 use App\Services\AuditoriaService;
 use App\Services\GeneradorNumeroHistoriaClinica;
 use App\Services\HistoriaClinica\ContextoAperturaHistoriaClinica;
 use App\Services\HistoriaClinica\ValidarDatosAperturaHistoriaClinica;
+use App\Services\RolesPermisos\ResolverPermisosEfectivos;
 use App\Services\Turnos\ElegibilidadKinesiologaService;
 use App\Services\Turnos\TransaccionTurnoService;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -37,6 +40,11 @@ final class AbrirHistoriaClinicaAction
 
         return $this->transacciones->ejecutar($turnoId, function (Turno $turno) use ($actor, $contexto, $entrada): HistoriaClinica {
             $this->elegibilidad->prepararEvaluacionBloqueante($turno->kinesiologa);
+            $resolver = app(ResolverPermisosEfectivos::class);
+            if (! $resolver->permite($actor, TurnoPolicy::PERMISO_CONSULTAR_HISTORIA_CLINICA, true)
+                || ! $resolver->permite($actor, TurnoPolicy::PERMISO_ABRIR_HISTORIA_CLINICA, true)) {
+                throw new AuthorizationException;
+            }
             Gate::forUser($actor)->authorize('abrirHistoriaClinica', [Turno::class, $turno->id]);
             $datos = $this->validador->validar($entrada);
             $clave = $this->contextos->verificar($contexto, $actor, $turno, (bool) $datos['familia']['incluir_contacto']);

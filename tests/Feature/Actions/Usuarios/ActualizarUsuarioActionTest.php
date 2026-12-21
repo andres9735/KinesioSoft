@@ -2,12 +2,17 @@
 
 namespace Tests\Feature\Actions\Usuarios;
 
+use App\Actions\RolesPermisos\CambiarRolUsuarioAction;
 use App\Actions\Usuarios\ActualizarUsuarioAction;
 use App\Enums\RoleEnum;
 use App\Models\Auditoria;
 use App\Models\User;
+use App\Services\RolesPermisos\ConciliarIdentidadRolesService;
+use App\Services\RolesPermisos\ContextoGestionRoles;
+use App\Services\RolesPermisos\RevisarGestionRolesService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Spatie\Permission\Exceptions\RoleDoesNotExist;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
@@ -25,6 +30,19 @@ class ActualizarUsuarioActionTest extends TestCase
         Role::findOrCreate(RoleEnum::ADMINISTRADOR->value, 'web');
         Role::findOrCreate(RoleEnum::KINESIOLOGO->value, 'web');
         Role::findOrCreate(RoleEnum::PACIENTE->value, 'web');
+        Role::findOrCreate(RoleEnum::SUPERADMIN->value, 'web');
+    }
+
+    private function cambiarRolRevisado(User $usuario, RoleEnum $destino): void
+    {
+        app(ConciliarIdentidadRolesService::class)->ejecutar([], true);
+        $actor = User::factory()->create();
+        $actor->assignRole('administrador');
+        $rol = \App\Models\Role::findByName($destino->value, 'web');
+        $revision = app(RevisarGestionRolesService::class)->preparar($actor, 'asignar', $usuario->id, ['rol_id' => $rol->id]);
+        $contexto = app(ContextoGestionRoles::class)->emitir($actor, 'prueba', 'asignar', $usuario->id,
+            $revision['propuesta'], $revision['snapshot'], (int) DB::table('role_module_state')->value('revision'));
+        app(CambiarRolUsuarioAction::class)->ejecutar($actor, $usuario->id, $contexto, 'prueba');
     }
 
     public function test_updates_basic_data_without_changing_role_and_audits_changes(): void
@@ -129,15 +147,7 @@ class ActualizarUsuarioActionTest extends TestCase
 
         $user->assignRole(RoleEnum::KINESIOLOGO->value);
 
-        app(ActualizarUsuarioAction::class)->ejecutar(
-            $user,
-            [
-                'name' => $user->name,
-                'apellido' => $user->apellido,
-                'email' => $user->email,
-            ],
-            RoleEnum::PACIENTE
-        );
+        $this->cambiarRolRevisado($user, RoleEnum::PACIENTE);
 
         $user->refresh()->load('paciente', 'roles');
 
@@ -159,18 +169,16 @@ class ActualizarUsuarioActionTest extends TestCase
         $auditoria = Auditoria::query()->sole();
 
         $this->assertSame('rol_cambiado', $auditoria->evento);
-        $this->assertSame('Usuarios', $auditoria->modulo);
+        $this->assertSame('Roles y permisos', $auditoria->modulo);
         $this->assertSame($user->getMorphClass(), $auditoria->auditable_type);
         $this->assertSame($user->id, $auditoria->auditable_id);
 
         $this->assertSame(
-            ['rol' => RoleEnum::KINESIOLOGO->value],
-            $auditoria->valores_anteriores
+            RoleEnum::KINESIOLOGO->value, $auditoria->valores_anteriores['denominacion']
         );
 
         $this->assertSame(
-            ['rol' => RoleEnum::PACIENTE->value],
-            $auditoria->valores_nuevos
+            RoleEnum::PACIENTE->value, $auditoria->valores_nuevos['denominacion']
         );
     }
 
@@ -191,8 +199,9 @@ class ActualizarUsuarioActionTest extends TestCase
                 'apellido' => 'Apellido',
                 'email' => 'datos.y.rol@example.com',
             ],
-            RoleEnum::PACIENTE
+            RoleEnum::KINESIOLOGO
         );
+        $this->cambiarRolRevisado($user, RoleEnum::PACIENTE);
 
         $auditorias = Auditoria::query()
             ->orderBy('id')
@@ -221,13 +230,11 @@ class ActualizarUsuarioActionTest extends TestCase
         );
 
         $this->assertSame(
-            ['rol' => RoleEnum::KINESIOLOGO->value],
-            $auditorias[1]->valores_anteriores
+            RoleEnum::KINESIOLOGO->value, $auditorias[1]->valores_anteriores['denominacion']
         );
 
         $this->assertSame(
-            ['rol' => RoleEnum::PACIENTE->value],
-            $auditorias[1]->valores_nuevos
+            RoleEnum::PACIENTE->value, $auditorias[1]->valores_nuevos['denominacion']
         );
     }
 
@@ -313,7 +320,7 @@ class ActualizarUsuarioActionTest extends TestCase
 
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-        $this->expectException(RoleDoesNotExist::class);
+        $this->expectException(ValidationException::class);
 
         try {
             app(ActualizarUsuarioAction::class)->ejecutar(
