@@ -1,0 +1,40 @@
+import { aviso, expect, iniciarSesion, navegar, revisar, test } from './fixtures.mjs';
+
+test('E2E-04 · desde Usuarios se sustituye el rol único y se conservan los datos básicos', async ({ page, datos }) => {
+    const { accounts, roles, permissions } = datos;
+    const { id, email } = accounts.sustituir;
+    const usuario = `/usuarios/${id}`;
+    await iniciarSesion(page, datos);
+    await navegar(page, `/usuarios?buscar=${encodeURIComponent(email)}`);
+    const fila = page.getByRole('row').filter({ hasText: email });
+    await fila.getByRole('link', { name: 'Cambiar rol', exact: true }).click();
+    const selector = page.getByLabel('Rol propuesto');
+    await expect(selector).toHaveValue(String(roles.origen.id));
+    await expect(selector.locator('option:checked')).toHaveCount(1);
+    await expect(selector.locator('option', { hasText: roles.destino.name })).toContainText('Personalizado');
+    await expect(selector.locator('option', { hasText: 'superadmin' })).toHaveCount(0);
+    await selector.selectOption(String(roles.destino.id));
+    const modal = await revisar(page, 'Revisar cambio de rol');
+    await expect(modal).toContainText(roles.origen.name);
+    await expect(modal).toContainText(roles.destino.name);
+    await expect(modal.locator('[data-delta="altas"]')).toContainText(permissions.consultarColegios.display_name);
+    await expect(modal.locator('[data-delta="bajas"]')).toContainText('Consultar catálogos');
+    await expect(modal).toContainText('Los perfiles y registros históricos se conservan');
+    await modal.getByRole('button', { name: 'Confirmar cambio de rol' }).click();
+    await aviso(page, 'Se actualizó el único rol del usuario.');
+
+    const heredados = page.getByRole('region', { name: 'Permisos heredados del rol' });
+    await navegar(page, `${usuario}/permisos-efectivos`);
+    await expect(heredados.getByRole('link', { name: roles.destino.name, exact: true })).toHaveCount(1);
+    await expect(heredados).toContainText(permissions.consultarColegios.display_name);
+    await expect(heredados).not.toContainText('Consultar catálogos');
+    await navegar(page, `${usuario}/editar`);
+    await expect(page.getByRole('textbox', { name: /^(Email|Correo electrónico)$/i })).toHaveValue(email);
+    await page.getByLabel('Nombre', { exact: true }).fill('Cuenta E2E editada');
+    await page.getByRole('button', { name: 'Guardar cambios' }).click();
+    await expect(page).toHaveURL(/\/usuarios(?:\?.*)?$/);
+    await navegar(page, `${usuario}/permisos-efectivos`);
+    await expect(page.getByText(/Cuenta E2E editada/)).toBeVisible();
+    await expect(heredados.getByRole('link', { name: roles.destino.name, exact: true })).toHaveCount(1);
+    await navegar(page, `/usuarios/${accounts.administrador.id}/roles`, 403);
+});

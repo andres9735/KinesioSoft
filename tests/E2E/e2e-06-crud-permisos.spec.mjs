@@ -1,0 +1,75 @@
+import { aviso, expect, iniciarSesion, navegar, opcionPermiso, revisar, test } from './fixtures.mjs';
+
+test('E2E-06 · CRUD de una definición acotada con vínculos y alcance reales', async ({ page, datos, otraSesion }) => {
+    test.slow();
+    const nombre = 'Consulta de técnicas para recepción E2E';
+    const nuevoNombre = 'Consulta de técnicas delegada E2E';
+    const codigo = 'permiso.catalogos.tecnicas.consultar';
+    const formulario = `/roles/${datos.roles.crud.id}/permisos`;
+    await iniciarSesion(page, datos);
+    await navegar(page, '/permisos');
+    await page.getByRole('link', { name: 'Nuevo permiso' }).click();
+    await page.getByLabel('Nombre visible').fill(nombre);
+    await page.getByLabel('Descripción').fill('Consulta sintética del catálogo de técnicas.');
+    await page.getByLabel('Qué habilita').selectOption('tecnicas.consultar');
+    let modal = await revisar(page, 'Revisar creación', 'permiso');
+    await expect(modal).toContainText(codigo);
+    await expect(modal.getByText('Consultar técnicas terapéuticas', { exact: true })).toBeVisible();
+    await modal.getByRole('button', { name: 'Confirmar creación' }).click();
+    await aviso(page, 'Permiso creado.');
+
+    const detalle = new URL(page.url()).pathname;
+    expect(detalle).toMatch(/^\/permisos\/\d+$/);
+    const permiso = { id: Number(detalle.split('/').at(-1)) };
+    await expect(page.getByText('Sin roles vigentes asociados.')).toBeVisible();
+    await navegar(page, formulario);
+    await opcionPermiso(page, permiso).check();
+    modal = await revisar(page, 'Revisar permisos');
+    await expect(modal.locator('[data-delta="altas"]')).toContainText(nombre);
+    await modal.getByRole('button', { name: 'Confirmar permisos' }).click();
+    await aviso(page, /se confirmó correctamente/);
+
+    const consumidor = await otraSesion('consumidorCrud');
+    await navegar(consumidor, '/catalogos/tecnicas-terapeuticas');
+    await navegar(consumidor, '/catalogos/tecnicas-terapeuticas/create', 403);
+    await navegar(consumidor, '/catalogos/colegios-emisores', 403);
+    await navegar(page, detalle);
+    await page.getByRole('link', { name: 'Editar permiso' }).click();
+    await page.getByLabel('Nombre visible').fill(nuevoNombre);
+    await page.getByLabel('Descripción').fill('Mismo alcance operativo para la cuenta sintética.');
+    modal = await revisar(page, 'Revisar edición', 'permiso');
+    await expect(modal).toContainText(codigo);
+    await modal.getByRole('button', { name: 'Confirmar edición' }).click();
+    await aviso(page, 'Permiso actualizado.');
+    await expect(page).toHaveURL(new RegExp(`${detalle}$`));
+    await expect(page.getByRole('heading', { name: nuevoNombre, exact: true })).toBeVisible();
+    await expect(page.getByText(codigo, { exact: true })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Qué habilita' })).toContainText('Consultar técnicas terapéuticas');
+    await expect(page.getByRole('region', { name: 'Roles vigentes (1)' })).toContainText(datos.roles.crud.name);
+    await navegar(consumidor, '/catalogos/tecnicas-terapeuticas');
+
+    await navegar(page, `${detalle}/baja`);
+    await expect(page.getByRole('heading', { name: 'Baja bloqueada' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Revisar baja' })).toHaveCount(0);
+    await navegar(page, formulario);
+    await opcionPermiso(page, permiso).uncheck();
+    modal = await revisar(page, 'Revisar permisos');
+    await modal.getByRole('button', { name: 'Confirmar permisos' }).click();
+    await aviso(page, /se confirmó correctamente/);
+    await navegar(page, `${detalle}/baja`);
+    modal = await revisar(page, 'Revisar baja', 'permiso');
+    await modal.getByRole('button', { name: 'Confirmar baja' }).click();
+    await aviso(page, 'Permiso dado de baja.');
+    await expect(page.getByRole('region', { name: 'Qué habilita' })).toContainText('Dado de baja');
+    await expect(page.getByText(codigo, { exact: true })).toBeVisible();
+    await expect(page.getByText('Sin roles vigentes asociados.')).toBeVisible();
+    await navegar(consumidor, '/catalogos/tecnicas-terapeuticas', 403);
+
+    await navegar(page, '/permisos');
+    await page.getByLabel('Nombre o código').fill(codigo);
+    await page.getByLabel('Estado', { exact: true }).selectOption('retirados');
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+    await expect(page.getByRole('link', { name: `Ver detalle de ${nuevoNombre}` })).toBeVisible();
+    await navegar(page, `/permisos/${datos.permissions.consultaGeneral.id}/editar`, 403);
+    await navegar(page, `/permisos/${datos.permissions.consultaGeneral.id}/baja`, 403);
+});
