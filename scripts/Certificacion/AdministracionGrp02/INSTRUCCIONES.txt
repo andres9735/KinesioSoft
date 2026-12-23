@@ -1,0 +1,179 @@
+GRP-02 — Preparación administrativa de identidades en certificación
+Estado: PREPARADO PARA REVISIÓN. No aplicado ni certificado sobre MariaDB.
+
+1. Alcance y archivos
+
+Preparar-IdentidadesGrp02.ps1 es el único punto operativo propuesto. Reutiliza
+sin modificarlos los controles DPAPI/ACL de Respaldo.Common.ps1 y la lectura
+certificada de RespaldoCertificacion.php. ejecutar.php recibe las credenciales
+por stdin; Nucleo.php delimita conexión, SQL y transacción; Operacion.php dirige
+A–E y las verificaciones. plan.json fija hashes de fuentes, evidencia protegida
+y las once instrucciones DDL compiladas sin PDO. No regenerar ese manifiesto
+para eludir un rechazo. Cualquier cambio requiere revisión y nueva autorización.
+
+Probar-PreparacionGrp02.ps1, Probar.php y ejecutar-librerias.php son la entrada
+local independiente: sólo PDO SQLite :memory:, sin driver PDO MySQL.
+No se carga .env, bootstrap/app.php, kernel, providers ni configuración operativa.
+El cache de Spatie es exclusivamente array. No se envía correo ni se encola.
+
+2. Autorización posterior y requisitos del operador
+
+Esta preparación NO autoriza ejecutar el comando operativo. Antes de una
+ejecución posterior se requiere autorización expresa sobre el plan fijado.
+La ventana exclusiva debe detener escritores y cualquier DDL sobre el esquema
+durante TODAS las fases, incluidas las comprobaciones finales. GET_LOCK coordina
+sólo ejecutores cooperantes; PROCESSLIST sólo ve las sesiones autorizadas. Estos
+controles no prueban por sí solos la ausencia de administradores concurrentes.
+
+Destino fijo: TCP 127.0.0.1:3307, MariaDB 10.11.19-MariaDB, kinesiosoftcert,
+datadir del inventario protegido, marcador id 1 / CERTIFICACION_SINTETICA /
+ad8ba66e-4dd6-45c4-9aa5-aa1861dc6929. No hay parámetros para cambiar destino,
+usuarios, migración o servicios. No se accede a kinesiosoft_db ni a root.
+
+Se exige rama feature/gestion-roles-permisos y HEAD
+c89b820f7aa916470d15855f687a547e7a49b843. No se exige limpiar los cambios locales.
+Se registran antes/después estado Git, índice y stash sin modificarlos.
+
+El inventario actual debe coincidir íntegramente con el respaldo certificado:
+65 tablas, 186 filas, 62 migraciones históricas, seis triggers, ninguna vista,
+evento o rutina acreditados. Se comparan definiciones, hashes de contenido,
+roles, marcador y migraciones; no basta con contar tablas. Una columna, índice,
+tabla parcial, migración registrada o avance previo incompatible bloquea.
+
+Respaldo original: C:\Users\Asus\KinesioSoft-Respaldos\certificacion\cert-20261130T164232Z-ab10d9bb4f3b439ab91b7e25e4cb74ae\kinesiosoftcert.sql
+134037 bytes; SHA-256 e6e7dd4a8b12179445ab30a9eb830d55631d12df478cc39600fc2746bacb30cd.
+Se verifica nuevamente sin escribirlo. El plan fija también inventario y pruebas
+de recuperación de ensayo-20261130T170642Z-6c47564e5e4f4a1e99b36bc4e16fa025.
+
+Se comprueban ambas identidades/grants efectivos exactos sin hashes de
+autenticación, transporte TCP, esquema, versión, datadir, marcador, ausencia de
+rol activo, REPEATABLE READ, foreign_key_checks/check_constraint_checks activos,
+hora de sesión SYSTEM, InnoDB estricto, páginas 16KiB, formato dynamic, modos
+estrictos, defaults explícitos timestamp y utf8mb4_unicode_ci. No se ajustan
+globales ni privilegios para superar discrepancias. Ambas sesiones limitan
+lock_wait_timeout e innodb_lock_wait_timeout a diez segundos, sin reintentos.
+
+3. Constatación administrativa nueva (precondición pendiente de ejecución)
+
+Los usuarios DPAPI no pueden acreditar por sí solos la ausencia completa de
+rutinas/eventos ocultos por privilegios. La constatación antigua del respaldo
+NO se renueva, modifica ni reutiliza como prueba actual de GRP-02.
+
+Antes de ejecutar, aportar un JSON nuevo, revisado por el usuario, con el mismo
+formato versionado y campos del documento ya utilizado:
+docs/operaciones/evidencias/2026-11-30-ausencia-eventos-rutinas.json.
+Debe registrar NUEVAS observaciones administrativas, sin entregar credenciales:
+SELECT CURRENT_USER(), DATABASE(); SHOW GRANTS; SHOW EVENTS FROM kinesiosoftcert;
+SHOW PROCEDURE STATUS WHERE Db = 'kinesiosoftcert';
+SHOW FUNCTION STATUS WHERE Db = 'kinesiosoftcert'.
+La identidad administrativa acreditada sigue siendo root@localhost con ALL sobre
+*.*, y los tres inventarios deben estar vacíos. Este procedimiento NO conecta
+con esa identidad ni accede a tablas de autenticación.
+
+El JSON nuevo debe tener UUID distinto, source con origen real, scope exactamente
+GRP02_PREPARACION_IDENTIDADES_UNICA_EJECUCION, observation_time_utc real no nulo
+y no anterior a dos horas, registered_at_utc y valid_until_utc vigentes (máximo
+dos horas), destino/version/datadir/marcador exactos, las cinco observations
+exactas y expected_table_names/expected_migrations/expected_triggers del inventario
+protegido. No inventar la hora ni cambiar fechas de un documento antiguo.
+Si no se obtiene evidencia nueva inequívoca, NO ejecutar. La constatación sólo
+acredita su instante; la ventana exclusiva debe conservar el estado observado.
+
+4. Fases y escrituras permanentes previstas
+
+A: sólo lectura y ajustes de sesión de límites de espera. Comprueba plan,
+respaldo/recuperación, constatación, identidad, permisos, marcador e inventario.
+Cualquier discrepancia detiene antes de DDL.
+
+B (kscertmig): invoca up() exclusivamente del archivo
+database/migrations/2026_11_30_000001_add_role_identity_and_name_reservations.php.
+NO usa descubrimiento de pendientes, Artisan migrate, seeders ni down().
+La guarda acepta sólo las once sentencias exactas y en orden del plan:
+- cuatro ALTER roles: canonical_code nullable varchar(32), deleted_at nullable
+  timestamp, UNIQUE canonical_code y name varchar(255) utf8mb4_bin NOT NULL;
+- CREATE role_name_reservations, FK role_id RESTRICT y UNIQUE binario completo
+  varbinary(1600), sin prefijos ni truncamiento;
+- CREATE role_module_state, PK id y CHECK id=1 / revision>=0;
+- CREATE role_operation_receipts y sus FK actor/users y auditoria/auditorias.
+Se revisan esquema histórico y nuevo, tipos, collations, claves/índices/FK/CHECK,
+seis triggers y contenido protegido. Sólo entonces se inserta UN registro en
+migrations con el nombre fijo y batch=max(batch histórico)+1. Se verifica
+68 tablas / 63 migraciones y tablas nuevas vacías. Las 62 filas previas no cambian.
+
+C+D (kscertrun, UNA transacción exterior): relee con locks las identidades y
+tablas nuevas. Exige sólo kinesiologo, id10, web, canonical_code/deleted_at NULL;
+las estructuras administrativas nuevas deben estar vacías. No infiere historia.
+Verifica equivalencias normalizadas y rechaza conflictos. Crea administrador,
+superadmin y paciente mediante App\Models\Role::create, guard web, IDs generados,
+eventos/invariantes oficiales; no asigna usuarios ni permisos. No renombra ni
+elimina roles. ConciliarIdentidadRolesService::ejecutar([], true) se ejecuta
+dentro de esa MISMA transacción exterior, con su savepoint y sin reintentos.
+La revisión explícita del historial es una condición del operador, no una
+deducción automática a partir de nombres actuales.
+
+Resultado D: cuatro canonical_code correctos; cinco reservas de normalizador 1
+(administrador, superadmin, superadministrador, kinesiologo, paciente); estado
+id1/identidades_preparadas/revision1. No se crean comprobantes de operaciones
+funcionales ni auditorías con actores inventados. No se ejecuta AT-10.
+Se llama de nuevo al servicio con el mismo input ANTES del commit y se exige
+estado idéntico y cero DML adicional. Las tablas/pivots y datos históricos se
+comparan por hash dentro de la transacción. Sólo si todo pasa se confirma una vez.
+Un fallo de creación, conciliación o verificación previa al commit revierte
+conjuntamente las tres identidades, canonical_code del id10, reservas y estado.
+
+E: la conexión migradora realiza sólo lecturas independientes del commit DML
+para verificar su visibilidad persistente: 68 tablas, 196 filas esperadas,
+63 migraciones, cuatro roles, cinco reservas, un coordinador, cero comprobantes,
+datos/pivots/marcador/triggers históricos intactos y esquema sin cambios extra.
+196 = 186 + 1 migración + 3 roles + 5 reservas + 1 coordinador. El cambio de
+canonical_code de kinesiologo no agrega filas. El resto del rol10 se conserva.
+
+5. Errores, evidencia y recuperación
+
+DDL y registro de migración no forman parte de la transacción C+D. MariaDB hace
+commits implícitos: no existe rollback global ni reversión automática mediante
+down. AUTO_INCREMENT puede avanzar incluso si C+D revierte. Los límites de espera
+reducen bloqueos; no evitan commits parciales ni garantizan tiempos de DDL.
+
+Se registra cada fase y punto de inserción, aceptación de sentencias, SQLSTATE/
+código nativo sin SQL ni bindings, resultado DML y lecturas posteriores posibles.
+Se distinguen SIN_DDL, DDL_PARCIAL_O_REGISTRO_INCIERTO y MIGRACION_APLICADA, con
+fase C/D/E, commit retornado y resultado del rollback/lectura. Una interrupción
+durante COMMIT o la imposibilidad de leer implica incertidumbre, nunca éxito.
+No hay retry, reparaciones, borrado de tablas, rollback de migración ni continuación
+de fases tras un defecto. El lanzador propaga 0 sólo al completar las verificaciones;
+cualquier defecto devuelve 20 u otro fallo de PowerShell, siempre no cero.
+No mata automáticamente al proceso durante DDL/COMMIT. Mantener la ventana ante
+una interrupción y examinar el estado con lecturas autorizadas antes de decidir.
+
+Evidencias: directorio nuevo con ACL privada, sin sobrescrituras, bajo
+C:\Users\Asus\KinesioSoft-Privado\grp02-<UTC>-<UUID>.
+No se guardan credenciales, hashes de autenticación ni contenido de tablas.
+Ante DDL parcial o migración completa sin identidades: conservar evidencias,
+no reejecutar el comando. Una recuperación desde el respaldo certificado exige
+nueva autorización específica y revisión de cualquier cambio posterior. Nunca
+restaurar automáticamente sobre la instancia permanente. Los definidores
+históricos de triggers se preservan y siguen siendo un requisito de recuperación.
+
+6. Comandos
+
+Verificación local autorizada (no conecta a MariaDB):
+powershell.exe -NoProfile -File .\scripts\Certificacion\Probar-PreparacionGrp02.ps1
+
+Sólo tras autorización posterior y constatación nueva revisada, desde la raíz:
+
+$evidencia = Read-Host 'Ruta absoluta del JSON administrativo GRP02 nuevo y revisado'
+$huellaEvidencia = (Get-FileHash -LiteralPath $evidencia -Algorithm SHA256).Hash.ToLowerInvariant()
+powershell.exe -NoProfile -File .\scripts\Certificacion\Preparar-IdentidadesGrp02.ps1 `
+  -Autorizacion APLICAR-GRP02-kinesiosoftcert `
+  -Sha256Plan afc41da01489e2ebf0dacef67e15c361bf6d3b59cbee9f5cebaa05bc10f5c4ab `
+  -EvidenciaAdministrativa $evidencia -Sha256Evidencia $huellaEvidencia `
+  -VentanaExclusivaConfirmada -HistorialConciliado
+
+NO ejecutar este comando durante la preparación. No habilita pruebas MariaDB
+GRP-02 ni modifica el arnés GRP-01 (baseline 65/62). Éste debe seguir bloqueando
+tras el cambio de esquema, hasta una adaptación posterior autorizada.
+
+La preparación local prueba código, SQL compilado, guardas y atomicidad simulada;
+no certifica DDL físico, locks, fallos de red/commit ni concurrencia real MariaDB.
+No se declara certificación GRP-02 ni se inicia GRP-03.
