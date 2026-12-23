@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; connect-src 'none'">
+  <title>Roles y permisos | Prototipo de KinesioSoft</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, "Segoe UI", sans-serif;
+      --canvas: #f4f6fb;
+      --paper: #fff;
+      --ink: #172139;
+      --muted: #4d5973;
+      --line: #dfe4ef;
+      --soft: #f6f8fc;
+      --accent: #4437c7;
+      --accent-hover: #362aab;
+      --accent-soft: #eeebff;
+      --danger: #a12440;
+      --warn-ink: #744209;
+      --warn-bg: #fff3db;
+      --radius: 18px;
+      --shadow: 0 1px 2px #16203c0a, 0 12px 32px #26365a07;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); line-height: 1.5; }
+    [hidden] { display: none !important; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    a:hover { color: var(--accent-hover); }
+    :focus-visible { outline: 3px solid #6957f2; outline-offset: 3px; }
+    h1, h2, h3, p, dl, dd, ul { margin: 0; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    h1 { font-size: clamp(1.9rem, 5vw, 2.75rem); line-height: 1.13; letter-spacing: -.045em; overflow-wrap: anywhere; }
+    h2 { font-size: 1.13rem; line-height: 1.35; letter-spacing: -.018em; }
+    h3 { font-size: .96rem; }
+    .wrap { width: min(calc(100% - 48px), 1120px); margin-inline: auto; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .skip { position: absolute; z-index: 5; top: 8px; left: 12px; padding: 10px 16px; background: var(--paper); transform: translateY(-160%); }
+    .skip:focus { transform: none; }
+
+    .topbar { background: var(--paper); border-bottom: 1px solid var(--line); }
+    .topbar .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 28px; min-height: 68px; padding-block: 10px; }
+    .brand { display: inline-flex; gap: 10px; align-items: center; font-weight: 760; letter-spacing: -.025em; }
+    .brand-mark { display: grid; place-items: center; background: var(--accent); color: white; width: 34px; height: 34px; border-radius: 10px; font-size: 1rem; }
+    .topbar nav { margin-right: auto; }
+    .module-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: .875rem; font-weight: 650; text-decoration: none; border-bottom: 2px solid var(--accent); }
+    .actor { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: .875rem; }
+    .actor-mark, .member-mark { display: inline-grid; place-items: center; flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; background: #edf0f7; color: #3a4764; font-size: .75rem; font-weight: 750; }
+
+    .content { padding-block: 32px 48px; }
+    .page-title { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 16px 32px; margin-bottom: 24px; }
+    .lede { margin-top: 8px; color: var(--muted); max-width: 64ch; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); text-decoration: none; font-weight: 680; font-size: .875rem; }
+    .button:hover { background: var(--soft); color: var(--ink); border-color: #bec7d9; }
+    .button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .button.text { background: transparent; border-color: transparent; padding-inline: 8px; color: var(--accent); }
+    .button.text:hover { background: var(--accent-soft); }
+    .button.danger { color: var(--danger); border-color: #e7bfca; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); min-width: 0; }
+    .card-pad { padding: 22px; }
+    .muted, .caption { color: var(--muted); font-size: .875rem; }
+    .caption { margin-top: 5px; }
+    .status-line { min-height: 1.35em; color: var(--muted); font-size: .875rem; margin-top: 8px; }
+
+    .filters { display: grid; grid-template-columns: minmax(12rem, 1fr) minmax(11rem, .58fr) auto; align-items: end; gap: 14px; padding: 17px 20px; margin-bottom: 18px; }
+    label { display: block; font-size: .84rem; font-weight: 660; margin-bottom: 5px; }
+    input, select { width: 100%; min-height: 44px; padding: 8px 11px; border: 1px solid #c5cde0; border-radius: 9px; background: var(--paper); color: var(--ink); }
+    input::placeholder { color: var(--muted); opacity: 1; }
+    [aria-invalid="true"] { border-color: var(--danger); }
+    .field-error { font-size: .84rem; color: var(--danger); margin-top: 5px; }
+    .list-header { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; padding: 20px 22px 17px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    thead { background: var(--soft); }
+    th, td { border-top: 1px solid var(--line); padding: 9px 22px; }
+    thead th { font-size: .83rem; color: #3e4b66; font-weight: 660; padding-block: 11px; }
+    tbody th { font-weight: 690; overflow-wrap: anywhere; }
+    tbody td { font-size: .9rem; }
+    tbody tr:hover, tbody tr:focus-within { background: #fafaff; }
+    .role-type { display: block; font-size: .78rem; font-weight: 520; color: var(--muted); margin-top: 2px; }
+    .number { font-variant-numeric: tabular-nums; }
+    .col-action { text-align: right; width: 1%; }
+    .table-link { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; white-space: nowrap; padding-inline: 4px; font-weight: 650; }
+    .pill { display: inline-flex; align-items: center; min-height: 25px; padding: 2px 9px; border: 1px solid #dcdff3; border-radius: 99px; font-size: .77rem; font-weight: 680; color: #3b4771; background: #f0f2fb; line-height: 1.35; }
+    .pill.protected { border-color: #ded8ff; color: #4937a1; background: var(--accent-soft); }
+    .pill.required { border-color: #ead5ab; color: var(--warn-ink); background: var(--warn-bg); }
+    .pill.assigned { border-color: #c7e8dd; color: #1a634e; background: #e9f8f2; }
+    .list-footer, .pagination { padding: 14px 22px; border-top: 1px solid var(--line); }
+    .pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .mobile-label { display: none; }
+
+    .back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: -8px 0 8px; font-size: .9rem; font-weight: 660; }
+    .role-hero { padding: 24px; margin-bottom: 18px; }
+    .role-hero h1 { font-size: clamp(1.75rem, 5vw, 2.4rem); }
+    .role-hero .page-title { margin-bottom: 0; align-items: start; }
+    .role-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 10px; font-size: .875rem; color: var(--muted); }
+    .role-meta .pill { font-size: .8rem; }
+    .protection-note { margin-top: 11px; color: var(--muted); font-size: .9rem; }
+    .detail-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+    .details-column { display: grid; gap: 18px; min-width: 0; }
+    .permission-set { margin-top: 16px; }
+    .permission-set h3 { color: #35415d; }
+    .permission-group-note { margin-top: 4px; }
+    .permission-list, .member-list { list-style: none; padding: 0; margin-top: 9px; }
+    .permission-item, .member-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding-block: 12px; }
+    .permission-item:last-child { border-bottom: 1px solid var(--line); }
+    .permission-label { font-size: .94rem; overflow-wrap: anywhere; }
+    .permission-item code { display: block; color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; margin-top: 3px; }
+    .clinical-note { margin-top: 14px; padding: 10px 12px; background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; font-size: .86rem; }
+    .empty { margin-top: 14px; padding: 15px; background: var(--soft); border: 1px dashed #d5ddec; border-radius: 12px; color: #3e4b66; font-size: .9rem; }
+    .table-empty { padding: 26px 22px 28px; border-top: 1px solid var(--line); }
+    .table-empty p + p { margin-top: 5px; }
+    .table-empty .button { margin-top: 14px; }
+    .member-row { align-items: center; font-size: .88rem; }
+    .member-name { display: flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+    .member-name .member-mark { width: 27px; height: 27px; }
+    .member-id { white-space: nowrap; font-size: .78rem; color: var(--muted); }
+    .own-note { display: block; font-size: .77rem; color: var(--muted); }
+    .members-pagination { border-top: 1px solid var(--line); padding: 10px 0 0; }
+    .identity-list { display: grid; gap: 10px; margin-top: 13px; }
+    .identity-list > div { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 8px; }
+    .identity-list dt { font-size: .855rem; color: var(--muted); }
+    .identity-list dd { font-size: .9rem; font-weight: 660; overflow-wrap: anywhere; }
+    .identity-list .reservations { display: block; padding-top: 11px; border-top: 1px solid var(--line); }
+    .reservations ul { padding-left: 18px; margin: 4px 0 7px; }
+    .footer { display: flex; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; margin-top: 24px; color: var(--muted); font-size: .8rem; }
+    .issue { margin-top: 14px; padding: 14px; border: 1px solid #edd1d9; background: #fff6f8; color: #76223a; border-radius: 12px; }
+    .issue h2 { margin-bottom: 5px; }
+    dialog { width: min(28rem, calc(100% - 32px)); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; color: var(--ink); box-shadow: 0 16px 48px #16203c33; }
+    dialog::backdrop { background: #151d37aa; }
+    dialog p { margin-block: 8px 16px; }
+
+    @media (max-width: 800px) {
+      .page-title { align-items: flex-start; }
+      .filters { grid-template-columns: minmax(0, 1fr) minmax(0, .65fr); }
+      .filter-actions { grid-column: 1 / -1; }
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 650px) {
+      .wrap { width: calc(100% - 28px); }
+      .content { padding-block: 24px 32px; }
+      .card-pad, .role-hero { padding: 17px; }
+      .filters { grid-template-columns: 1fr; padding: 14px; gap: 11px; }
+      .brand-mark { width: 30px; height: 30px; }
+      .topbar .wrap { gap: 4px 12px; }
+      .topbar nav { order: 3; flex-basis: 100%; }
+      .module-link { min-height: 36px; padding-inline: 0; }
+      .actor-mark { display: none; }
+      .list-header, .list-footer, .pagination { padding-inline: 15px; }
+      .members-pagination { padding-inline: 0; }
+      .role-table, .role-table tbody { display: block; }
+      .role-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .role-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 10px 15px; border-top: 1px solid var(--line); gap: 8px 12px; }
+      .role-table th, .role-table td { text-align: left; border: 0; padding: 0; }
+      .role-table tbody th { align-self: center; }
+      .role-table td:first-of-type { justify-self: end; align-self: center; }
+      .role-table td.col-action { grid-column: 1 / -1; width: auto; }
+      .mobile-label { display: block; color: var(--muted); font-size: .75rem; }
+      .table-link { padding-inline: 0; }
+      .permission-item { flex-wrap: wrap; }
+      .identity-list > div { grid-template-columns: 1fr; gap: 2px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#contenido" id="skip">Ir al contenido</a>
+  <header class="topbar">
+    <div class="wrap">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">K</span>KinesioSoft</div>
+      <nav aria-label="Módulo"><a class="module-link" href="#" aria-current="page">Roles y permisos</a></nav>
+      <div class="actor"><span class="actor-mark" aria-hidden="true">A</span>Administrador</div>
+    </div>
+  </header>
+
+  <main class="wrap content" id="contenido" tabindex="-1">
+    <section id="screen-list" aria-labelledby="list-title">
+      <div class="page-title">
+        <div>
+          <h1 id="list-title" tabindex="-1">Roles y permisos</h1>
+          <p class="lede">Consultá las protecciones, los permisos asociados y los usuarios visibles de cada rol.</p>
+        </div>
+        <div class="actions">
+          <button class="button" type="button" data-preview="catálogo">Ver catálogo de permisos</button>
+          <button class="button primary" type="button" data-preview="alta"><span aria-hidden="true">+</span> Añadir nuevo rol</button>
+        </div>
+      </div>
+
+      <form class="card filters" id="filters" aria-label="Buscar roles">
+        <div>
+          <label for="search">Denominación</label>
+          <input id="search" name="buscar" type="search" maxlength="100" placeholder="Ej. kinesiologo" aria-describedby="search-error">
+          <p id="search-error" class="field-error" role="alert" hidden>La búsqueda no puede superar los 100 caracteres.</p>
+        </div>
+        <div>
+          <label for="type">Tipo de rol</label>
+          <select id="type" name="tipo">
+            <option value="">Todos</option>
+            <option value="canonico">Canónicos protegidos</option>
+            <option value="personalizado">Personalizados ordinarios</option>
+          </select>
+        </div>
+        <div class="actions filter-actions">
+          <button class="button primary" type="submit">Buscar</button>
+          <a class="button text" href="#" id="clear">Limpiar filtros</a>
+        </div>
+      </form>
+
+      <section class="card" aria-labelledby="results-title">
+        <div class="list-header">
+          <h2 id="results-title" tabindex="-1">Roles</h2>
+          <p id="scope-note" class="muted">Usuarios visibles dentro de tu ámbito de consulta.</p>
+        </div>
+        <div id="table-results">
+          <table class="role-table" role="table" aria-describedby="scope-note protections">
+            <caption class="sr-only">Roles con su clasificación, protección y asociaciones</caption>
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">Denominación y tipo</th>
+                <th role="columnheader" scope="col">Protección</th>
+                <th role="columnheader" scope="col">Permisos asociados</th>
+                <th role="columnheader" scope="col">Usuarios visibles</th>
+                <th role="columnheader" scope="col" class="col-action">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="role-rows" role="rowgroup"></tbody>
+          </table>
+          <p class="list-footer muted" id="protections">Los roles protegidos conservan su denominación y no admiten baja.</p>
+        </div>
+        <div id="no-results" class="table-empty" hidden></div>
+        <div id="list-error" class="table-empty" hidden>
+          <p><strong>No se pudo recuperar el listado.</strong></p>
+          <p class="muted">Los resultados vuelven a mostrarse al reintentar la consulta.</p>
+          <a id="retry" class="button" href="#">Reintentar</a>
+        </div>
+        <nav id="list-pages" class="pagination" aria-label="Páginas del listado" hidden></nav>
+      </section>
+      <p id="list-status" class="status-line" role="status"></p>
+    </section>
+
+    <section id="screen-detail" aria-labelledby="detail-title" hidden>
+      <a href="#" class="back" id="back"><span aria-hidden="true">←</span> Volver al listado</a>
+      <div id="role-unavailable" class="card card-pad" hidden>
+        <h1 id="unavailable-title" tabindex="-1">El rol no está disponible</h1>
+        <p class="lede">Volvé al listado para consultar los roles disponibles.</p>
+      </div>
+      <div id="role-detail">
+        <header class="card role-hero">
+          <div class="page-title">
+            <div>
+              <h1 id="detail-title" tabindex="-1">Detalle del rol</h1>
+              <div id="detail-meta" class="role-meta"></div>
+              <p id="detail-condition" class="protection-note"></p>
+            </div>
+            <div id="detail-actions" class="actions"></div>
+          </div>
+        </header>
+
+        <div class="detail-grid">
+          <div class="details-column">
+            <section class="card card-pad" aria-labelledby="permissions-title">
+              <h2 id="permissions-title">Permisos asociados</h2>
+              <p id="permission-source" class="caption"></p>
+              <div id="permissions-body"></div>
+            </section>
+            <section id="manage" class="card card-pad" aria-labelledby="manage-title" hidden>
+              <h2 id="manage-title">Gestión del rol</h2>
+              <p class="caption">La baja requiere que el rol esté sin asignaciones, incluidas las cuentas inactivas.</p>
+              <div class="actions" style="margin-top: 12px">
+                <button class="button" type="button" data-preview="renombrado">Renombrar rol</button>
+                <button class="button danger" type="button" data-preview="baja">Dar de baja rol</button>
+              </div>
+            </section>
+          </div>
+          <div class="details-column">
+            <section class="card card-pad" aria-labelledby="members-title">
+              <h2 id="members-title" tabindex="-1">Usuarios visibles</h2>
+              <p class="caption">Solo se muestran cuentas dentro de tu ámbito de consulta.</p>
+              <div id="members-body"></div>
+              <nav id="member-pages" class="pagination members-pagination" aria-label="Páginas de usuarios visibles" hidden></nav>
+            </section>
+            <section class="card card-pad" aria-labelledby="identity-title">
+              <h2 id="identity-title">Identidad y denominaciones</h2>
+              <dl id="identity-body" class="identity-list"></dl>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <noscript><p class="empty">Activá JavaScript en el navegador para recorrer los ejemplos del prototipo.</p></noscript>
+    <footer class="footer"><span>Prototipo de consulta con datos ficticios</span><span>Listado y detalle de roles</span></footer>
+  </main>
+
+  <dialog id="preview" aria-labelledby="preview-title">
+    <h2 id="preview-title"></h2>
+    <p>Este recorrido queda fuera del prototipo de listado y detalle.</p>
+    <button id="preview-close" type="button" class="button primary">Cerrar</button>
+  </dialog>
+
+  <script>
+    'use strict';
+
+    const mandatory = [
+      { key: 'historias-clinicas.consultar', label: 'Consultar historia clínica' },
+      { key: 'historias-clinicas.abrir', label: 'Abrir historia clínica' },
+      { key: 'historias-clinicas.revisar', label: 'Revisar declaración de salud' }
+    ];
+    const catalog = [
+      { key: 'catalogos.consultar', label: 'Consultar catálogos' },
+      { key: 'catalogos.gestionar', label: 'Gestionar catálogos' }
+    ];
+    const people = (label, count, start) => Array.from({ length: count }, (_, index) => ({
+      id: start + index,
+      name: label + ' demo ' + String(index + 1).padStart(2, '0')
+    }));
+    const roles = [
+      { id: 1, name: 'administrador', type: 'canonico', permissions: [], users: [{ id: 901, name: 'Administrador demo', own: true }], reservations: ['administrador'] },
+      { id: 2, name: 'kinesiologo', type: 'canonico', permissions: mandatory, users: people('Profesional', 11, 920), reservations: ['kinesiologo'] },
+      { id: 3, name: 'paciente', type: 'canonico', permissions: [], users: people('Paciente', 24, 950), reservations: ['paciente'] },
+      { id: 4, name: 'superadmin', type: 'canonico', permissions: [], users: [], reservations: ['superadmin'] },
+      { id: 101, name: 'asistencia de catálogos', type: 'personalizado', permissions: catalog, users: people('Operador', 3, 980), reservations: ['apoyo de catálogos', 'asistencia de catálogos'] },
+      { id: 102, name: 'recepción operativa', type: 'personalizado', permissions: [], users: [], reservations: ['recepción operativa'] }
+    ];
+    const labels = {
+      'catálogo': 'Ver catálogo de permisos',
+      alta: 'Añadir nuevo rol',
+      configuración: 'Configurar permisos',
+      renombrado: 'Renombrar rol',
+      baja: 'Dar de baja rol'
+    };
+
+    const element = id => document.getElementById(id);
+    const listScreen = element('screen-list');
+    const detailScreen = element('screen-detail');
+    const dialog = element('preview');
+    const search = element('search');
+    const type = element('type');
+    let lastRoute = null;
+    let lastRole = null;
+    let requestedFocus = null;
+
+    function stateFrom(params) {
+      const rawSearch = params.get('buscar') || '';
+      const filter = params.get('tipo') || '';
+      const demo = params.get('demo') || '';
+      return {
+        roleId: params.get('rol') || '',
+        query: rawSearch,
+        validQuery: rawSearch.length <= 100,
+        type: ['canonico', 'personalizado'].includes(filter) ? filter : '',
+        page: Math.max(1, parseInt(params.get('page'), 10) || 1),
+        membersPage: Math.max(1, parseInt(params.get('miembros_pagina'), 10) || 1),
+        demo: ['volumen', 'solo-canonicos', 'previo-at10', 'error'].includes(demo) ? demo : ''
+      };
+    }
+
+    function locationFor(state) {
+      const params = new URLSearchParams();
+      if (state.roleId) params.set('rol', state.roleId);
+      if (state.query) params.set('buscar', state.query);
+      if (state.type) params.set('tipo', state.type);
+      if (state.page > 1) params.set('page', state.page);
+      if (state.membersPage > 1) params.set('miembros_pagina', state.membersPage);
+      if (state.demo) params.set('demo', state.demo);
+      const raw = params.toString();
+      return raw ? '#' + raw : '#';
+    }
+
+    function listRoute(state, changes = {}) {
+      return { ...state, roleId: '', membersPage: 1, ...changes };
+    }
+
+    function dataset(state) {
+      if (state.demo === 'solo-canonicos') return roles.filter(role => role.type === 'canonico');
+      if (state.demo === 'previo-at10') return roles.map(role => role.id === 2 ? { ...role, permissions: [] } : role);
+      if (state.demo !== 'volumen') return roles;
+      const examples = Array.from({ length: 12 }, (_, index) => ({
+        id: 200 + index,
+        name: 'soporte demo ' + String(index + 1).padStart(2, '0'),
+        type: 'personalizado',
+        permissions: [],
+        users: [],
+        reservations: ['soporte demo ' + String(index + 1).padStart(2, '0')]
+      }));
+      return [...roles, ...examples];
+    }
+
+    // El prototipo usa textos ficticios fijos. Los filtros de la URL solo se
+    // presentan con value/textContent o mediante URLSearchParams.
+    function visibleRoles(data, state) {
+      return data
+        .filter(role => (!state.type || role.type === state.type) && role.name.includes(state.query.trim()))
+        .sort((left, right) => left.name.localeCompare(right.name, 'es-AR') || left.id - right.id);
+    }
+
+    function classification(role) {
+      return role.type === 'canonico' ? 'Canónico' : 'Personalizado';
+    }
+
+    function protection(role) {
+      return role.type === 'canonico' ? 'Protegido' : 'Ordinario';
+    }
+
+    function pill(text, style = '') {
+      return '<span class="pill ' + style + '">' + text + '</span>';
+    }
+
+    function actionPreview(key, variant = '') {
+      return '<button type="button" class="button ' + variant + '" data-preview="' + key + '">' + labels[key] + '</button>';
+    }
+
+    function paginate(items, requested, limit) {
+      const pages = Math.max(1, Math.ceil(items.length / limit));
+      const page = Math.min(requested, pages);
+      return { pages, page, total: items.length, rows: items.slice((page - 1) * limit, page * limit) };
+    }
+
+    function pagination(target, page, urlAt) {
+      target.hidden = page.pages <= 1;
+      if (target.hidden) {
+        target.replaceChildren();
+        return;
+      }
+      const previous = page.page > 1 ? '<a class="button" href="' + urlAt(page.page - 1) + '">Anterior</a>' : '';
+      const next = page.page < page.pages ? '<a class="button" href="' + urlAt(page.page + 1) + '">Siguiente</a>' : '';
+      target.innerHTML = '<span class="muted">Página ' + page.page + ' de ' + page.pages + '</span><div class="actions">' + previous + next + '</div>';
+    }
+
+    function renderList(state, data) {
+      search.value = state.query;
+      type.value = state.type;
+      element('search-error').hidden = state.validQuery;
+      search.setAttribute('aria-invalid', String(!state.validQuery));
+      const reset = locationFor(listRoute(state, { query: '', type: '', page: 1, demo: state.demo === 'error' ? '' : state.demo }));
+      element('clear').href = reset;
+      const serviceError = state.demo === 'error';
+      element('list-error').hidden = !serviceError;
+      if (serviceError) element('retry').href = locationFor(listRoute(state, { demo: '' }));
+      const results = visibleRoles(data, state);
+      const page = paginate(state.validQuery && !serviceError ? results : [], state.page, 12);
+      const empty = element('no-results');
+      const isEmpty = state.validQuery && !serviceError && page.total === 0;
+      empty.hidden = !isEmpty;
+      if (isEmpty) {
+        const noCustom = state.type === 'personalizado' && !state.query.trim() && !data.some(role => role.type === 'personalizado');
+        empty.innerHTML = '<p><strong>' + (noCustom ? 'No hay roles personalizados' : 'No se encontraron coincidencias') +
+          '</strong></p><p class="muted">Revisá los filtros o volvé al listado completo.</p>' +
+          '<a class="button" href="' + reset + '">Ver todos los roles</a>';
+      }
+      element('table-results').hidden = page.total === 0;
+      element('role-rows').innerHTML = page.rows.map(role => {
+        const href = locationFor({ ...state, roleId: role.id, page: page.page, membersPage: 1 });
+        return '<tr role="row"><th scope="row" role="rowheader">' + role.name +
+          '<span class="role-type">' + classification(role) + '</span></th><td role="cell">' +
+          pill(protection(role), role.type === 'canonico' ? 'protected' : '') +
+          '</td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Permisos asociados</span>' + role.permissions.length +
+          '</td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Usuarios visibles</span>' + role.users.length +
+          '</td><td role="cell" class="col-action"><a id="detail-link-' + role.id + '" class="table-link" href="' + href +
+          '" aria-label="Ver detalle de ' + role.name + '">Ver detalle <span aria-hidden="true">→</span></a></td></tr>';
+      }).join('');
+      pagination(element('list-pages'), page, index => locationFor(listRoute(state, { page: index })));
+      element('list-status').textContent = serviceError || !state.validQuery ? '' :
+        (page.total === 1 ? '1 rol' : page.total + ' roles') + (page.pages > 1 ? ' · Página ' + page.page + ' de ' + page.pages : '');
+    }
+
+    function permissionRows(permissions, classLabel, cssClass) {
+      return '<ul class="permission-list">' + permissions.map(permission =>
+        '<li class="permission-item"><div><strong class="permission-label">' + permission.label +
+        '</strong><code>' + permission.key + '</code></div>' + pill(classLabel, cssClass) + '</li>').join('') + '</ul>';
+    }
+
+    function renderPermissions(role) {
+      element('permission-source').textContent = 'Asociaciones del rol ' + role.name + '.';
+      const target = element('permissions-body');
+      if (role.id !== 2 && role.permissions.length === 0) {
+        target.innerHTML = '<p class="empty">Este rol todavía no tiene permisos asignados.</p>';
+        return;
+      }
+      const keys = new Set(role.permissions.map(permission => permission.key));
+      const additional = role.permissions.filter(permission => !mandatory.some(required => required.key === permission.key));
+      const requiredMarkup = role.id === 2 ? '<section class="permission-set"><h3>Clínicos obligatorios</h3>' +
+        '<p class="muted permission-group-note">Exclusivos de kinesiologo y no revocables desde la administración ordinaria.</p>' +
+        '<ul class="permission-list">' + mandatory.map(permission => '<li class="permission-item"><div><strong class="permission-label">' +
+          permission.label + '</strong><code>' + permission.key + '</code></div>' +
+          (keys.has(permission.key) ? pill('Asociado', 'assigned') : pill('Pendiente de herencia', 'required')) + '</li>').join('') + '</ul>' +
+        (mandatory.some(permission => !keys.has(permission.key)) ?
+          '<p class="clinical-note">Estado provisional previo a AT-10. Las concesiones directas quedan fuera del recuento del rol.</p>' : '') +
+        '<p class="clinical-note">El acceso clínico también requiere habilitación profesional, turno asignado y paciente autorizado.</p></section>' : '';
+      const additionalMarkup = '<section class="permission-set"><h3>' + (role.id === 2 ? 'Adicionales compatibles' : 'Permisos de Catálogos') + '</h3>' +
+        (additional.length > 0 ? permissionRows(additional, 'Ordinario', '') +
+          (additional.some(permission => permission.key === 'catalogos.gestionar') ? '<p class="caption">Gestionar catálogos requiere Consultar catálogos.</p>' : '') :
+          '<p class="empty">Sin permisos adicionales compatibles.</p>') + '</section>';
+      target.innerHTML = requiredMarkup + additionalMarkup;
+    }
+
+    function renderMembers(role, state) {
+      const page = paginate(role.users, state.membersPage, 10);
+      element('members-title').textContent = 'Usuarios visibles (' + page.total + ')';
+      element('members-body').innerHTML = page.total === 0 ?
+        '<p class="empty">No hay usuarios asignados visibles dentro de tu ámbito.</p>' :
+        '<ul class="member-list">' + page.rows.map(user => '<li class="member-row"><span class="member-name">' +
+          '<span class="member-mark" aria-hidden="true">' + user.name.charAt(0) + '</span><span>' + user.name +
+          (user.own ? '<span class="own-note">Tu cuenta · Solo consulta</span>' : '') + '</span></span>' +
+          '<span class="member-id">Usuario #' + user.id + '</span></li>').join('') + '</ul>';
+      pagination(element('member-pages'), page, index => locationFor({ ...state, membersPage: index }));
+    }
+
+    function renderDetail(state, role) {
+      element('back').href = locationFor(listRoute(state, { demo: state.demo === 'error' ? '' : state.demo }));
+      element('role-unavailable').hidden = Boolean(role);
+      element('role-detail').hidden = !role;
+      detailScreen.setAttribute('aria-labelledby', role ? 'detail-title' : 'unavailable-title');
+      if (!role) return;
+      element('detail-title').textContent = role.name;
+      element('detail-meta').innerHTML = '<span>' + classification(role) + '</span>' + pill(protection(role), role.type === 'canonico' ? 'protected' : '');
+      element('detail-condition').textContent = role.type === 'canonico'
+        ? 'El rol conserva su denominación y no admite baja.'
+        : 'Rol ordinario. Su asignación carece de efectos sobre el perfil clínico o administrativo.';
+      element('detail-actions').innerHTML = actionPreview('catálogo') +
+        (role.type === 'personalizado' || role.id === 2 ? actionPreview('configuración', 'primary') : '');
+      element('manage').hidden = role.type !== 'personalizado';
+      element('identity-body').innerHTML =
+        '<div><dt>Identificador</dt><dd>#' + role.id + '</dd></div><div><dt>Clasificación</dt><dd>' +
+        classification(role) + '</dd></div><div class="reservations"><dt>Denominaciones reservadas</dt><dd><ul>' +
+        role.reservations.map(name => '<li>' + name + '</li>').join('') +
+        '</ul></dd><dd class="caption muted">Las denominaciones permanecen reservadas para esta identidad incluso después de la baja.</dd></div>';
+      renderPermissions(role);
+      renderMembers(role, state);
+    }
+
+    function render() {
+      const state = stateFrom(new URLSearchParams(location.hash.slice(1)));
+      const data = dataset(state);
+      const role = data.find(item => String(item.id) === state.roleId);
+      const detail = Boolean(state.roleId);
+      listScreen.hidden = detail;
+      detailScreen.hidden = !detail;
+      if (detail) renderDetail(state, role);
+      else renderList(state, data);
+
+      const heading = detail ? (role ? 'detail-title' : 'unavailable-title') : 'list-title';
+      document.title = detail && role ? role.name + ' | Roles y permisos' : 'Roles y permisos | Prototipo de KinesioSoft';
+      if (requestedFocus) {
+        element(requestedFocus).focus();
+      } else if (lastRoute && lastRoute.roleId !== state.roleId) {
+        const returning = !detail && lastRole ? element('detail-link-' + lastRole) : null;
+        (returning || element(heading)).focus();
+      } else if (lastRoute && state.membersPage !== lastRoute.membersPage && detail && role) {
+        element('members-title').focus();
+      } else if (lastRoute && !detail) {
+        element('results-title').focus();
+      }
+      if (role) lastRole = role.id;
+      requestedFocus = null;
+      lastRoute = state;
+    }
+
+    element('filters').addEventListener('submit', event => {
+      event.preventDefault();
+      const state = stateFrom(new URLSearchParams(location.hash.slice(1)));
+      const next = locationFor(listRoute(state, { query: search.value.trim(), type: type.value, page: 1 }));
+      requestedFocus = search.value.length > 100 ? 'search' : 'results-title';
+      if (next === (location.hash || '#')) render();
+      else location.hash = next;
+    });
+    element('skip').addEventListener('click', event => {
+      event.preventDefault();
+      element('contenido').focus();
+    });
+    document.addEventListener('click', event => {
+      const button = event.target.closest('button[data-preview]');
+      if (!button) return;
+      element('preview-title').textContent = labels[button.dataset.preview];
+      dialog.showModal();
+    });
+    element('preview-close').addEventListener('click', () => dialog.close());
+    window.addEventListener('hashchange', render);
+    render();
+  </script>
+</body>
+</html>

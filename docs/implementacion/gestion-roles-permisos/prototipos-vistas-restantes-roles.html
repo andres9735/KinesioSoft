@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self' file:; form-action 'none'; base-uri 'none'; connect-src 'none'">
+  <title>Roles y permisos | Prototipos de KinesioSoft</title>
+  <style>
+    :root{color-scheme:light;font-family:system-ui,"Segoe UI",sans-serif;line-height:1.5;--canvas:#f4f6fb;--paper:#fff;--ink:#172139;--muted:#4d5973;--line:#dfe4ef;--soft:#f6f8fc;--accent:#4437c7;--accent-hover:#362aab;--accent-soft:#eeebff;--danger:#a12440;--warning:#764813;--shadow:0 1px 2px #16203c0a,0 12px 32px #26365a07}
+    *,*::before,*::after{box-sizing:border-box}
+    body{margin:0;background:var(--canvas);color:var(--ink)}
+    h1,h2,h3,p,dl,dd,ul,ol{margin:0}
+    [hidden]{display:none!important}
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    a{color:var(--accent);text-underline-offset:3px}
+    :focus-visible{outline:3px solid #6957f2;outline-offset:3px}
+    .wrap{width:min(calc(100% - 48px),1184px);margin-inline:auto}
+    .skip{position:absolute;z-index:3;top:8px;left:12px;padding:10px 16px;border-radius:8px;background:var(--paper);transform:translateY(-160%)}
+    .skip:focus{transform:none}
+    .top{border-bottom:1px solid var(--line);background:var(--paper)}
+    .top .wrap{min-height:68px;padding-block:9px;display:flex;align-items:center;gap:12px 22px;flex-wrap:wrap}
+    .brand{display:inline-flex;align-items:center;gap:10px;font-weight:760;letter-spacing:-.025em}
+    .mark{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--accent);color:white}
+    .module{color:var(--ink);font-size:.9rem;font-weight:650;border-bottom:2px solid var(--accent);min-height:43px;display:inline-flex;align-items:center}
+    .disclaimer{margin-left:auto;color:var(--muted);font-size:.84rem}
+    .layout{display:grid;grid-template-columns:215px minmax(0,1fr);gap:26px;align-items:start;padding-block:29px 44px}
+    .nav{background:var(--paper);border:1px solid var(--line);padding:14px 12px;border-radius:16px;box-shadow:var(--shadow)}
+    .nav p{font-size:.78rem;color:var(--muted);font-weight:680;padding:4px 9px 8px}
+    .nav ul{list-style:none;padding:0;display:grid;gap:3px}
+    .nav a{display:flex;align-items:center;min-height:38px;padding:6px 9px;border-radius:8px;color:var(--ink);font-size:.86rem;font-weight:620;text-decoration:none}
+    .nav a:hover,.nav a[aria-current]{background:var(--accent-soft);color:var(--accent-hover)}
+    .nav .return{margin-top:9px;padding-top:8px;border-top:1px solid var(--line)}
+    h1{font-size:clamp(1.8rem,5vw,2.55rem);line-height:1.14;letter-spacing:-.04em;overflow-wrap:anywhere}
+    h2{font-size:1.13rem;line-height:1.35;letter-spacing:-.018em}
+    h3{font-size:.96rem;line-height:1.4}
+    .page-head{margin-bottom:20px}
+    .lede{margin-top:8px;color:var(--muted);max-width:70ch}
+    .steps{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:13px;font-size:.82rem;color:var(--muted)}
+    .steps span{display:inline-flex;align-items:center;min-height:27px;padding:2px 9px;border:1px solid var(--line);border-radius:99px;background:var(--paper)}
+    .steps [aria-current]{background:var(--accent-soft);color:var(--accent-hover);border-color:#d8d1fa;font-weight:700}
+    .panels{display:grid;gap:16px}
+    .layout-two{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start;gap:16px}
+    .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .card{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:19px 21px;box-shadow:var(--shadow)}
+    .card h2+p,.card h3+p{margin-top:5px}
+    .muted,.caption{color:var(--muted);font-size:.875rem}
+    .caption{margin-top:9px}
+    .actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:14px}
+    .actions form{margin:0}
+    .button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);text-decoration:none;font-weight:675;font-size:.875rem;text-align:center}
+    .button:hover{background:var(--soft);color:var(--ink)}
+    .primary{background:var(--accent);border-color:var(--accent);color:#fff}
+    .primary:hover{background:var(--accent-hover);color:#fff}
+    .danger{background:var(--danger);border-color:var(--danger);color:#fff}
+    .danger:hover{background:#891b34;color:#fff}
+    .pill{display:inline-flex;align-items:center;min-height:25px;padding:2px 9px;border:1px solid #dcdff3;border-radius:99px;font-size:.76rem;font-weight:685;color:#3b4771;background:#f0f2fb;line-height:1.35}
+    .pill.fixed{border-color:#e8d4ad;color:var(--warning);background:#fff2d9}
+    .pill.add{border-color:#c6e6db;color:#16644b;background:#e9f8f2}
+    .pill.remove{border-color:#edc6d0;color:#84263a;background:#fff0f4}
+    .notice{padding:12px 14px;border-radius:11px;border:1px solid #dcd9f2;background:#f1effc;color:#332867;font-size:.89rem}
+    .notice.warn{border-color:#ead4aa;background:#fff3dd;color:#71410f}
+    .notice.error{border-color:#ecc9d3;background:#fff4f7;color:#792237}
+    .notice p + p{margin-top:4px}
+    .notice a{color:inherit}
+    .facts{display:grid;gap:9px;margin-top:11px}
+    .facts div{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:9px;align-items:baseline}
+    .facts dt{font-size:.83rem;color:var(--muted)}
+    .facts dd{font-weight:650;font-size:.91rem;overflow-wrap:anywhere}
+    .field{margin-top:14px}
+    label.top-label{display:block;font-weight:675;font-size:.89rem;margin-bottom:5px}
+    input[type=text],select{width:100%;min-height:44px;padding:8px 11px;border:1px solid #bfc8dd;border-radius:9px;background:var(--paper);color:var(--ink)}
+    input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--danger)}
+    .error-text{margin-top:5px;color:#8f2340;font-size:.85rem;font-weight:650}
+    fieldset{min-width:0;margin:0;padding:0;border:0}
+    legend{font-weight:700;padding:0;margin-bottom:5px}
+    .options{display:grid;gap:8px;margin-top:9px}
+    .option{display:flex;align-items:flex-start;gap:10px;min-height:48px;padding:10px 11px;border:1px solid var(--line);border-radius:11px;background:var(--soft);cursor:pointer}
+    .option input{margin-top:5px;accent-color:var(--accent)}
+    .option:focus-within{outline:2px solid #6957f2;outline-offset:1px}
+    .option .caption{display:block;margin-top:3px}
+    .permission-scope{margin-top:15px}
+    .permission-scope + .permission-scope{padding-top:13px;border-top:1px solid var(--line)}
+    .permission-scope .options{margin-top:6px}
+    .delta .muted{display:block}
+    code{font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
+    .light-list,.permission-list{padding:0;list-style:none;margin-top:8px}
+    .light-list li,.permission-list li{padding:9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+    .light-list li:first-child,.permission-list li:first-child{border-top:0}
+    .item-line{display:flex;align-items:baseline;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+    .permission-list code{display:block}
+    .catalog-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+    .catalog-grid.clinic{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .catalog-item{min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px 13px;display:flex;flex-direction:column;gap:7px}
+    .catalog-item .assoc{margin-top:auto;padding-top:7px;border-top:1px solid var(--line);font-size:.83rem;color:var(--muted)}
+    .catalog-item .assoc strong{color:var(--ink);display:block}
+    .delta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:11px}
+    .delta section{border:1px solid var(--line);border-radius:11px;padding:10px 11px;min-width:0}
+    .delta .light-list{font-size:.86rem}
+    .role-change .pair{margin-top:11px}
+    .role-change .pair > div{min-width:0;border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:var(--soft)}
+    .role-change .pair h3{font-size:.84rem;color:var(--muted)}
+    .role-change-name{font-size:1.1rem;font-weight:730;overflow-wrap:anywhere}
+    .empty{margin-top:10px;padding:12px;border:1px dashed #d5ddec;border-radius:10px;background:var(--soft);color:var(--muted);font-size:.88rem}
+    .demo-footer{margin-top:16px;color:var(--muted);font-size:.8rem}
+    .demo-footer summary{cursor:pointer;width:fit-content;min-height:30px}
+    .demo-footer ul{padding-left:20px}
+    .demo-footer a{display:inline-flex;align-items:center;min-height:30px}
+    dialog{width:min(28rem,calc(100% - 32px));border:1px solid var(--line);border-radius:17px;padding:20px;color:var(--ink);box-shadow:0 16px 48px #16203c33}
+    dialog::backdrop{background:#151d37aa}
+    #review-dialog{width:min(49rem,calc(100% - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:0}
+    .review-shell{display:flex;flex-direction:column;max-height:min(46rem,calc(100vh - 26px));max-height:min(46rem,calc(100dvh - 26px));background:var(--paper);border-radius:inherit}
+    .review-header,.review-footer{padding:16px 20px;flex:0 0 auto}
+    .review-header{border-bottom:1px solid var(--line)}
+    .review-header h2{font-size:clamp(1.25rem,4vw,1.65rem)}
+    .proposed-role-name{font-size:clamp(1.25rem,4vw,1.65rem);font-weight:730;overflow-wrap:anywhere}
+    .review-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 20px;background:var(--soft)}
+    .review-body .card{box-shadow:none}
+    .review-footer{border-top:1px solid var(--line)}
+    .review-footer .actions{justify-content:flex-end;margin-top:10px}
+    body:has(#review-dialog[open]){overflow:hidden}
+    @media(max-width:980px){
+      .layout{grid-template-columns:1fr;gap:18px}
+      .nav ul{display:flex;flex-wrap:wrap}
+      .nav .return{margin-top:3px}
+    }
+    @media(max-width:680px){
+      .wrap{width:calc(100% - 28px)}
+      .layout{padding-top:14px}
+      .layout-two,.pair,.catalog-grid,.catalog-grid.clinic,.delta{grid-template-columns:1fr}
+      .card{padding:15px}
+      .actions{align-items:stretch}
+      .facts div{grid-template-columns:1fr;gap:2px}
+      .top .wrap{gap:4px 13px}
+      .disclaimer{margin-left:0}
+      .review-header,.review-footer,.review-body{padding:12px 14px}
+      .review-footer .actions > *, .review-footer .actions form .button{width:100%}
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#pantalla" id="skip">Ir al contenido</a>
+  <header class="top">
+    <div class="wrap">
+      <div class="brand"><span class="mark" aria-hidden="true">K</span>KinesioSoft</div>
+      <span class="module">Roles y permisos</span>
+      <span class="disclaimer">Prototipo · Datos ficticios</span>
+    </div>
+  </header>
+  <div class="wrap layout">
+    <nav class="nav" aria-label="Recorridos del prototipo">
+      <p>Pantallas del prototipo</p>
+      <ul id="navigation"></ul>
+      <div class="return"><a href="prototipo-listado-detalle.html">Listado y detalle aprobados</a></div>
+    </nav>
+    <main id="pantalla" tabindex="-1">
+      <div id="content"></div>
+      <div id="examples" class="demo-footer"></div>
+      <noscript><p class="notice">Activá JavaScript para recorrer los ejemplos locales.</p></noscript>
+    </main>
+  </div>
+  <dialog id="users-origin" aria-labelledby="users-origin-title">
+    <h2 id="users-origin-title">Gestión de Usuarios</h2>
+    <p class="caption">Este acceso vuelve al listado de Usuarios en la aplicación. El listado queda fuera de estos prototipos.</p>
+    <div class="actions"><button id="users-origin-close" type="button" class="button primary">Cerrar</button></div>
+  </dialog>
+  <dialog id="review-dialog" aria-labelledby="review-title">
+    <div class="review-shell">
+      <header class="review-header">
+        <h2 id="review-title" tabindex="-1"></h2>
+        <p class="caption" id="review-intro">Comprobá el resultado propuesto antes de confirmar.</p>
+      </header>
+      <div id="review-body" class="review-body"></div>
+      <footer class="review-footer">
+        <p class="muted">La revisión vence a los 15 minutos y se vuelve a validar al confirmar.</p>
+        <div class="actions">
+          <button id="edit-review" type="button" class="button">Volver a la propuesta</button>
+          <form id="confirm"><button id="confirm-review" class="button primary" type="submit">Confirmar</button></form>
+        </div>
+      </footer>
+    </div>
+  </dialog>
+  <dialog id="feedback-dialog" aria-labelledby="feedback-title">
+    <h2 id="feedback-title"></h2>
+    <p class="caption" id="feedback-text"></p>
+    <div class="actions"><button id="feedback-close" type="button" class="button primary">Aceptar</button></div>
+  </dialog>
+  <script src="../../../node_modules/sweetalert2/dist/sweetalert2.all.min.js"></script>
+  <script>
+    'use strict';
+
+    const routes = {
+      catalogo: 'Catálogo de permisos',
+      crear: 'Crear rol',
+      renombrar: 'Renombrar rol',
+      baja: 'Dar de baja rol',
+      configurar: 'Configurar permisos',
+      asignar: 'Cambiar rol de usuario',
+      efectivos: 'Permisos efectivos'
+    };
+    const roleDetails = 'prototipo-listado-detalle.html#rol=';
+    const required = ['historias-clinicas.consultar', 'historias-clinicas.abrir', 'historias-clinicas.revisar'];
+    const catalogKeys = ['catalogos.consultar', 'catalogos.gestionar'];
+    const scopedCatalogs = [
+      ['especialidades', 'Especialidades de Kinesiología'],
+      ['colegios', 'Colegios emisores'],
+      ['tecnicas', 'Técnicas terapéuticas']
+    ];
+    const configurationGroups = [
+      { scope: 'Catálogos habilitados', keys: catalogKeys },
+      ...scopedCatalogs.map(([key, scope]) => ({
+        scope, keys: ['permiso.catalogos.' + key + '.consultar', 'permiso.catalogos.' + key + '.gestionar']
+      }))
+    ];
+    const permissions = {
+      'catalogos.consultar': { label: 'Consultar catálogos', info: 'Consultar listados y detalles de los catálogos.' },
+      'catalogos.gestionar': { label: 'Gestionar catálogos', info: 'Crear, modificar, inactivar y reactivar registros. Requiere Consultar catálogos.' },
+      'historias-clinicas.consultar': { label: 'Consultar historia clínica', info: 'Consultar el expediente desde un turno autorizado.' },
+      'historias-clinicas.abrir': { label: 'Abrir historia clínica', info: 'Abrir el expediente mediante UC-14 A. Requiere Consultar historia clínica.' },
+      'historias-clinicas.revisar': { label: 'Revisar declaración de salud', info: 'Revisar e incorporar una declaración. Requiere Consultar historia clínica.' },
+      ...Object.fromEntries(configurationGroups.slice(1).flatMap(({ scope, keys: [consult, manage] }) => {
+        const name = scope.charAt(0).toLocaleLowerCase('es-AR') + scope.slice(1);
+        return [
+          [consult, { label: 'Consultar ' + name, info: 'Ver listados y detalles de este catálogo.' }],
+          [manage, { label: 'Gestionar ' + name, info: 'Crear, modificar, inactivar y reactivar registros de este catálogo.' }]
+        ];
+      }))
+    };
+    const currentAdditional = ['permiso.catalogos.especialidades.consultar'];
+    const proposedAdditional = ['permiso.catalogos.tecnicas.consultar', 'permiso.catalogos.tecnicas.gestionar'];
+    const roles = {
+      apoyo: { id: 101, name: 'asistencia de catálogos', permissions: catalogKeys, classification: 'Personalizado ordinario' },
+      recepcion: { id: 102, name: 'recepción operativa', permissions: [], classification: 'Personalizado ordinario' },
+      kine: { id: 2, name: 'kinesiologo', permissions: required, classification: 'Canónico protegido' }
+    };
+    const assignmentDestinations = {
+      apoyo: roles.apoyo,
+      tecnicas: { name: 'gestión de técnicas', permissions: ['catalogos.consultar', 'permiso.catalogos.tecnicas.gestionar'], classification: 'Personalizado ordinario' },
+      recepcion: roles.recepcion
+    };
+    const alternatives = {
+      catalogo: [['sin-asociaciones', 'Permisos de Catálogos sin roles asociados'], ['incidencia', 'Definición sin clasificación'], ['vacio', 'Catálogo sin permisos reconocidos']],
+      crear: [['reservado', 'Denominación reservada'], ['vacio', 'Sin permisos delegables'], ['vencido', 'Revisión vencida'], ['autoridad', 'Autorización revocada'], ['guardado', 'Fallo al confirmar']],
+      renombrar: [['sin-cambios', 'Nombre sin cambios'], ['reservado', 'Denominación reservada'], ['protegido', 'Rol canónico protegido'], ['desactualizado', 'Cambio concurrente']],
+      baja: [['asignado', 'Con usuarios asignados'], ['protegido', 'Rol canónico protegido'], ['desactualizado', 'Asignación después de la revisión']],
+      configurar: [['dependencia', 'Falta consulta para gestionar Técnicas terapéuticas'], ['sin-cambios', 'Composición sin cambios'], ['vacio', 'Sin adicionales compatibles'], ['propio', 'Rol propio'], ['provisional', 'Herencia clínica pendiente'], ['desactualizado', 'Membresía cambió']],
+      asignar: [['sin-cambios', 'Mismo rol'], ['sin-permisos', 'Destino sin permisos heredados'], ['vacio', 'Sin destinos compatibles'], ['propio', 'Cuenta propia'], ['incidencia', 'Cardinalidad inconsistente'], ['desactualizado', 'Destino desactualizado']],
+      efectivos: [['vacio', 'Rol sin permisos'], ['incidencia', 'Herencia no verificable'], ['provisional', 'Directos provisionales'], ['residual', 'Directos residuales'], ['inactiva', 'Cuenta inactiva'], ['perfil-incompleto', 'Perfil profesional incompleto'], ['fuera-ambito', 'Cuenta no disponible']]
+    };
+    const reviewExamples = new Set(['vencido', 'autoridad', 'guardado', 'desactualizado', 'sin-cambios', 'sin-permisos']);
+    const mutations = new Set(['crear', 'renombrar', 'baja', 'configurar', 'asignar']);
+    const blockedExamples = {
+      renombrar: ['protegido'], baja: ['protegido', 'asignado'],
+      configurar: ['propio', 'vacio', 'provisional'], asignar: ['propio', 'incidencia', 'vacio']
+    };
+    const messages = {
+      vencido: 'La revisión venció. Volvé a revisar la propuesta antes de confirmar.',
+      desactualizado: 'Cambió el estado desde la revisión. Volvé a preparar la propuesta.',
+      autoridad: 'La operación requiere autorización vigente. La propuesta quedó sin confirmar.',
+      guardado: 'No se pudo confirmar la operación. Consultá el estado antes de volver a intentarla.'
+    };
+    const outcomes = {
+      crear: ['Rol creado', 'No se pudo crear el rol'],
+      renombrar: ['Rol renombrado', 'No se pudo renombrar el rol'],
+      baja: ['Rol dado de baja', 'No se pudo dar de baja el rol'],
+      configurar: ['Permisos actualizados', 'No se pudieron actualizar los permisos'],
+      asignar: ['Rol actualizado', 'No se pudo cambiar el rol']
+    };
+
+    const state = {
+      route: '', scenario: '', step: 'form', draft: {},
+      error: '', field: '', pendingFocus: ''
+    };
+    const el = id => document.getElementById(id);
+    const reviewDialog = el('review-dialog');
+    const feedbackDialog = el('feedback-dialog');
+    const safe = value => String(value ?? '').replace(/[&<>"']/g, character => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[character]);
+    const badge = (text, style = '') => '<span class="pill ' + style + '">' + safe(text) + '</span>';
+    const url = (route, scenario = '', step = '') => '#' + route + (scenario || step ? '?' + new URLSearchParams({
+      ...(scenario ? { muestra: scenario } : {}), ...(step ? { paso: step } : {})
+    }).toString() : '');
+    const link = (label, href, style = '') => '<a class="button ' + style + '" href="' + safe(href) + '">' + safe(label) + '</a>';
+    const reviewButton = label => '<button id="proposal-action" type="submit" class="button primary">' + safe(label) + '</button>';
+    const usersBack = label => '<button class="button" type="button" data-users-origin>' + safe(label) + '</button>';
+    const info = (text, style = '') => '<div class="notice ' + style + '"><p>' + safe(text) + '</p></div>';
+    const facts = items => '<dl class="facts">' + items.map(([label, value]) => '<div><dt>' + safe(label) + '</dt><dd>' + safe(value) + '</dd></div>').join('') + '</dl>';
+    const list = (items, empty = 'Ninguno.') => '<ul class="light-list">' + (items.length ? items : [empty]).map(value => '<li>' + safe(value) + '</li>').join('') + '</ul>';
+
+    function page(route, scenario, step) {
+      const title = Object.hasOwn(routes, route) ? route : 'catalogo';
+      const example = alternatives[title].some(([key]) => key === scenario) ? scenario : '';
+      const canReview = mutations.has(title) && !blockedExamples[title]?.includes(example);
+      return { route: title, scenario: example, step: canReview && step === 'revision' ? 'revision' : 'form' };
+    }
+
+    function draftFor(route, scenario, step) {
+      if (route === 'crear') return { name: scenario === 'reservado' ? 'Administración de catálogos' : (step === 'revision' ? 'coordinación de insumos' : '') };
+      if (route === 'renombrar') return { name: scenario === 'reservado' ? 'recepción operativa' : (scenario === 'sin-cambios' || step === 'form' ? roles.apoyo.name : 'apoyo de insumos') };
+      if (route === 'configurar') {
+        if (scenario === 'dependencia') return { selected: [...currentAdditional, 'permiso.catalogos.tecnicas.gestionar'] };
+        return { selected: [...(scenario === 'sin-cambios' || step === 'form' ? currentAdditional : proposedAdditional)] };
+      }
+      if (route === 'asignar') {
+        if (scenario === 'sin-permisos') return { target: 'recepcion' };
+        return { target: scenario === 'sin-cambios' || step === 'form' ? 'apoyo' : 'tecnicas' };
+      }
+      return {};
+    }
+
+    function normalizeName(input) {
+      const name = String(input ?? '').trim().normalize('NFC');
+      const key = name.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('es-AR');
+      return { name, key };
+    }
+
+    function validateDraft(route, draft) {
+      if (route === 'crear' || route === 'renombrar') {
+        const { name, key } = normalizeName(draft.name);
+        if (name.length < 1 || Array.from(name).length > 100 || /\p{C}/u.test(name)) {
+          return { field: 'name', message: 'Ingresá una denominación de hasta 100 caracteres visibles, sin caracteres de control.' };
+        }
+        const elsewhere = ['administrador', 'kinesiologo', 'paciente', 'superadmin', 'recepcion operativa', 'administracion de catalogos'];
+        if (route === 'crear') elsewhere.push('asistencia de catalogos', 'apoyo de catalogos');
+        if (elsewhere.includes(key)) return { field: 'name', message: 'La denominación está vigente o reservada para otra identidad.' };
+      }
+      if (route === 'configurar' && !draft.selected.includes('catalogos.consultar')) {
+        if (draft.selected.includes('catalogos.gestionar')) {
+          return { field: 'optional', message: 'Para gestionar todos los catálogos, seleccioná Consultar catálogos.' };
+        }
+        const missing = configurationGroups.slice(1).find(({ keys: [consult, manage] }) =>
+          draft.selected.includes(manage) && !draft.selected.includes(consult));
+        if (missing) return { field: 'optional', message: permissions[missing.keys[1]].label + ' requiere seleccionar «' + permissions[missing.keys[0]].label + '» o «Consultar catálogos».' };
+      }
+      if (route === 'asignar' && !Object.hasOwn(assignmentDestinations, draft.target)) {
+        return { field: 'target', message: 'Seleccioná un destino compatible.' };
+      }
+      return null;
+    }
+
+    function difference(before, after) {
+      return {
+        add: after.filter(key => !before.includes(key)),
+        remove: before.filter(key => !after.includes(key)),
+        keep: before.filter(key => after.includes(key))
+      };
+    }
+
+    function title(text, sub = '', step = '') {
+      const stepper = step ? '<div class="steps" aria-label="Paso actual"><span aria-current="step">Preparar</span><span>Revisar y confirmar</span></div>' : '';
+      return '<header class="page-head"><h1 id="page-title" tabindex="-1">' + safe(text) + '</h1>' +
+        (sub ? '<p class="lede">' + safe(sub) + '</p>' : '') + stepper + '</header>';
+    }
+
+    function error() {
+      if (!state.error) return '';
+      const fieldLink = state.field ? '<a href="#' + state.field + '" data-error-field="' + state.field + '">Ir al campo</a>' : '';
+      return '<div class="notice error" id="error" role="alert" tabindex="-1"><p><strong>Revisá la propuesta</strong></p><p>' +
+        safe(state.error) + '</p>' + fieldLink + '</div>';
+    }
+
+    function editor(label, value) {
+      const invalid = state.field === 'name' && Boolean(state.error);
+      return '<div class="field"><label class="top-label" for="name">' + safe(label) + '</label>' +
+        '<input type="text" name="name" id="name" value="' + safe(value) +
+        '" required maxlength="100" aria-describedby="name-help' + (invalid ? ' name-error' : '') + '" aria-invalid="' + invalid +
+        '" placeholder="Ej. Coordinación de insumos"><p id="name-help" class="caption">Hasta 100 caracteres visibles. Se conservan los espacios interiores y los signos.</p>' +
+        (invalid ? '<p id="name-error" class="error-text">' + safe(state.error) + '</p>' : '') + '</div>';
+    }
+
+    function permissionList(keys, source) {
+      return keys.length ? '<ul class="permission-list">' + keys.map(key => '<li><div class="item-line"><strong>' +
+        safe(permissions[key].label) + '</strong>' + badge('Fuente · ' + source) +
+        '</div><code>' + safe(key) + '</code></li>').join('') +
+        '</ul>' : '<p class="empty">El rol asignado no tiene permisos funcionales heredados.</p>';
+    }
+
+    function catalogCard(key, clinical) {
+      const permission = permissions[key];
+      const association = clinical ? '<a href="' + roleDetails + '2">kinesiologo</a>' :
+        (state.scenario === 'sin-asociaciones' ? 'Sin roles asociados.' : '<a href="' + roleDetails + '101">asistencia de catálogos</a>');
+      return '<article class="catalog-item"><h3>' + safe(permission.label) + '</h3><code>' + safe(key) +
+        '</code><p class="muted">' + safe(permission.info) + '</p><div>' +
+        badge(clinical ? 'Sensible · Obligatorio' : 'Ordinario · Delegable', clinical ? 'fixed' : '') +
+        '</div><div class="assoc"><strong>Roles asociados</strong>' +
+        association + '</div></article>';
+    }
+
+    function showCatalog() {
+      const header = title('Catálogo de permisos funcionales', 'Consultá las definiciones y el rol que origina cada asociación.');
+      const sections = state.scenario === 'vacio' ? '<section class="card"><h2>Permisos reconocidos</h2><p class="empty">No hay permisos funcionales reconocidos registrados.</p></section>' :
+        '<section class="card"><h2>Catálogos</h2><p class="muted">Delegables a roles personalizados y a kinesiologo.</p>' +
+        '<div class="catalog-grid">' + catalogKeys.map(key => catalogCard(key, false)).join('') + '</div></section>' +
+        '<section class="card"><h2>Acceso clínico</h2><p class="muted">Exclusivos de kinesiologo. Su ejercicio requiere habilitación profesional, turno asignado y paciente autorizado.</p>' +
+        '<div class="catalog-grid clinic">' + required.map(key => catalogCard(key, true)).join('') + '</div></section>';
+      return header + '<div class="panels">' + sections + (state.scenario === 'incidencia' ?
+        '<section class="card"><h2>Incidencias de integridad</h2><p class="muted">Definición registrada pendiente de clasificación y de verificación de su uso.</p><p><code>permiso.demo.sin-clasificar</code></p></section>' : '') + '</div>';
+    }
+
+    function editName(create) {
+      return title(create ? 'Crear rol personalizado' : 'Renombrar rol', create ?
+        'Definí la denominación del nuevo rol ordinario.' : 'Actualizá la denominación de ' + roles.apoyo.name + '.', 'form') +
+        '<div class="layout-two"><section class="card"><h2>Denominación del rol</h2>' + error() +
+        '<form id="proposal">' + editor(create ? 'Denominación' : 'Nueva denominación', state.draft.name) +
+        '<div class="actions">' + reviewButton(create ? 'Revisar creación' : 'Revisar renombrado') + cancelLink() + '</div></form></section>' +
+        '<aside class="card"><h2>' + (create ? 'Rol inicial' : 'Identidad actual') + '</h2>' +
+        (create ? facts([['Tipo', 'Personalizado ordinario'], ['Permisos iniciales', 'Ninguno'], ['Usuarios iniciales', 'Ninguno, incluido quien lo crea']]) :
+          facts([['Identificador', '#101'], ['Denominación', roles.apoyo.name], ['Permisos asociados', '2'], ['Usuarios visibles', '3']])) +
+        '<p class="caption">' + (create ? 'La denominación quedará reservada para esta identidad.' :
+          'Se conservan la identidad, los permisos y los usuarios. La denominación anterior queda reservada para este rol.') + '</p>' +
+        (create && state.scenario === 'vacio' ? '<p class="empty">El catálogo carece de permisos delegables. El alta del rol vacío sigue disponible.</p>' : '') + '</aside></div>';
+    }
+
+    function blocked(message) {
+      return '<section class="card"><div class="notice warn"><p><strong>Operación no disponible</strong></p><p>' + safe(message) + '</p></div>' +
+        '<div class="actions">' + cancelLink() + '</div></section>';
+    }
+
+    function editRetirement() {
+      const heading = title('Dar de baja rol', '', 'form');
+      if (state.scenario === 'protegido') return heading + blocked('Los roles canónicos están protegidos contra la baja.');
+      const assigned = state.scenario === 'asignado';
+      return heading + '<div class="layout-two"><section class="card"><h2>Efecto de la baja</h2>' +
+        '<p class="caption">El rol pasa a retirado y deja de estar disponible para nuevas asignaciones. Su identificador, su historial y sus nombres reservados se conservan.</p>' +
+        (assigned ? '<div class="field notice warn" id="retirement-blocked" role="status" tabindex="-1">' +
+          '<p><strong>Baja bloqueada: el rol todavía tiene usuarios asignados.</strong></p>' +
+          '<p>Para evitar que una cuenta quede sin un rol vigente, primero hay que cambiar el rol de cada usuario asignado desde Gestión de Usuarios. Las cuentas inactivas también conservan su asignación y bloquean la baja.</p></div>' +
+          '<div class="actions">' + cancelLink() + '</div>' :
+          '<div class="field">' + info('La baja requiere que el rol esté libre de asignaciones, incluidas las de cuentas inactivas.', 'warn') + '</div>' +
+          '<form id="proposal"><div class="actions">' + reviewButton('Revisar baja') + cancelLink() + '</div></form>') + '</section>' +
+        '<aside class="card"><h2>Rol seleccionado</h2>' + facts([['Denominación', roles.recepcion.name], ['Identificador', '#' + roles.recepcion.id], ['Tipo', roles.recepcion.classification], ['Usuarios asignados', (assigned ? '1' : '0') + ' en este ejemplo']]) +
+        '</aside></div>';
+    }
+
+    function editPermissions() {
+      const heading = title('Configurar permisos', 'Rol kinesiologo · Revisá los permisos que heredan las cuentas con este rol.', 'form');
+      if (state.scenario === 'propio') return heading + blocked('La configuración está restringida cuando el rol está asignado a tu cuenta.');
+      const fieldError = state.field === 'optional' && Boolean(state.error);
+      const formBlocked = state.scenario === 'vacio' || state.scenario === 'provisional';
+      const choices = configurationGroups.map(({ scope, keys }, index) =>
+        '<section class="permission-scope" aria-labelledby="scope-' + index + '"><h3 id="scope-' + index + '">' + safe(scope) + '</h3>' +
+        '<div class="options">' + keys.map(key => '<label class="option"><input type="checkbox" name="optional" value="' + safe(key) + '"' +
+          (state.draft.selected.includes(key) ? ' checked' : '') + '><span><strong>' + safe(permissions[key].label) +
+          '</strong><span class="caption">' + safe(permissions[key].info) + '</span><code>' + safe(key) + '</code></span></label>').join('') +
+        '</div></section>').join('');
+      return heading + '<div class="layout-two"><section class="card"><h2>Composición del rol</h2>' + error() +
+        '<div class="permission-list"><h3>Clínicos obligatorios</h3>' +
+        '<p class="caption">Ámbito clínico autorizado. Estos permisos son exclusivos de kinesiólogo y se conservan al editar el rol.</p>' +
+        '<ul class="permission-list">' + required.map(key => '<li><div class="item-line"><strong>' + permissions[key].label +
+        '</strong>' + badge(state.scenario === 'provisional' ? 'Pendiente de herencia' : 'Obligatorio', 'fixed') +
+        '</div><code>' + key + '</code></li>').join('') + '</ul></div>' +
+        (state.scenario === 'provisional' ? info('La configuración de este rol requiere completar la transición supervisada de los permisos obligatorios.', 'warn') : '') +
+        '<form id="proposal" class="field"><fieldset id="optional" tabindex="-1" aria-invalid="' + fieldError +
+        '"' + (formBlocked ? ' disabled' : '') + ' aria-describedby="optional-help' + (fieldError ? ' optional-error' : '') + '"><legend>Permisos adicionales por ámbito</legend>' +
+        '<p class="muted" id="optional-help">Gestionar requiere consulta del mismo catálogo o consulta general. Las opciones por catálogo son ejemplos de permisos creados desde el CRUD.</p>' +
+        (fieldError ? '<p class="error-text" id="optional-error">' + safe(state.error) + '</p>' : '') +
+        (state.scenario === 'vacio' ? '<p class="empty">No hay permisos adicionales compatibles.</p>' : choices) +
+        '</fieldset><div class="actions">' + (formBlocked ? '' : reviewButton('Revisar permisos')) + cancelLink() + '</div></form></section>' +
+        '<aside class="card"><h2>Impacto en las cuentas</h2><p class="caption">La composición se aplica a las cuentas actuales y futuras con este rol. Cada cuenta conserva su asignación.</p>' +
+        '<p class="caption">Antes de confirmar vas a ver los permisos que cambian y las cuentas que podés consultar.</p></aside></div>';
+    }
+
+    function editAssignment() {
+      const heading = title('Cambiar rol de usuario', 'Cuenta de ejemplo · Lucía Demo', 'form');
+      if (state.scenario === 'propio') return heading + blocked('Tu cuenta es de solo consulta para la asignación de roles.');
+      if (state.scenario === 'incidencia') return heading + blocked('Hay una incidencia de asignaciones. La cuenta debe tener un único rol vigente.');
+      const fieldError = state.field === 'target' && Boolean(state.error);
+      return heading + '<div class="layout-two"><section class="card"><h2>Rol de destino</h2>' + error() +
+        (state.scenario === 'vacio' ? '<p class="empty">No hay destinos compatibles disponibles.</p><div class="actions">' + cancelLink() + '</div>' :
+          '<form id="proposal"><div class="field"><label for="target" class="top-label">Rol propuesto</label>' +
+          '<select name="target" id="target" required aria-describedby="target-help' + (fieldError ? ' target-error' : '') +
+          '" aria-invalid="' + fieldError + '"><option value="">Seleccioná un rol</option>' +
+          Object.entries(assignmentDestinations).map(([key, role]) => '<option value="' + key + '"' + (key === state.draft.target ? ' selected' : '') + '>' +
+            safe(role.name) + ' — ' + safe(role.classification) + '</option>').join('') + '</select>' +
+          '<p class="caption" id="target-help">Cada usuario tiene un único rol. El cambio reemplaza el rol actual.</p>' +
+          (fieldError ? '<p class="error-text" id="target-error">' + safe(state.error) + '</p>' : '') + '</div>' +
+          '<div class="actions">' + reviewButton('Revisar cambio de rol') + cancelLink() + '</div></form>') +
+        '</section><aside class="card"><h2>Cuenta y rol actual</h2>' +
+        facts([['Usuario', 'Lucía Demo'], ['Estado', 'Activa'], ['Rol vigente', roles.apoyo.name], ['Clasificación', roles.apoyo.classification]]) +
+        '<p class="caption">Se conservan los perfiles y los registros históricos de la cuenta.</p></aside></div>';
+    }
+
+    function showEffective() {
+      const scenario = state.scenario;
+      if (scenario === 'fuera-ambito') return title('Cuenta no disponible') +
+        '<section class="card"><p>Volvé a la consulta de Usuarios.</p><div class="actions">' + usersBack('Volver a Usuarios') + '</div></section>';
+      const role = scenario === 'incidencia' ? null : (scenario === 'vacio' ? roles.recepcion : roles.kine);
+      const ownName = scenario === 'vacio' ? 'Lucía Demo' : 'Profesional Demo 01';
+      const inactive = scenario === 'inactiva';
+      const clinical = role === roles.kine;
+      const incident = {
+        incidencia: 'La cuenta debe tener un único rol vigente para que se pueda determinar qué permisos hereda.',
+        residual: 'Hay permisos directos residuales. Se excluyen de la herencia y carecen de efecto sobre el acceso clínico.'
+      }[scenario];
+      return title('Permisos efectivos', 'Consulta de la cuenta ' + ownName) +
+        '<div class="layout-two"><section class="card" aria-labelledby="inherited-title"><h2 id="inherited-title">Permisos heredados del rol</h2>' +
+        (role ? '<p class="muted">Rol fuente: <a href="' + roleDetails + role.id + '">' + safe(role.name) + '</a> · ' + safe(role.classification) + '</p>' +
+          permissionList(scenario === 'provisional' ? [] : role.permissions, role.name) :
+          '<p class="empty">Herencia sin determinar.</p>') + '</section>' +
+        '<div class="panels"><section class="card" aria-labelledby="conditions-title"><h2 id="conditions-title">Condiciones de uso</h2>' +
+        facts([['Cuenta', inactive ? 'Inactiva' : 'Activa'], ['Correo', 'Verificado'],
+          ...(clinical ? [['Perfil profesional', scenario === 'perfil-incompleto' ? 'Incompleto' : 'Completo']] : [])]) +
+        (inactive ? '<div class="field">' + info('La cuenta está inactiva y tiene restringido el ejercicio de sus permisos.', 'warn') + '</div>' : '') +
+        (clinical ? '<p class="caption">El acceso clínico requiere habilitación profesional y autorización sobre el turno y el paciente. Esas condiciones se evalúan en cada operación clínica.</p>' :
+          (role ? '<p class="caption">El rol ordinario carece de facultades clínicas o administrativas reservadas.</p>' : '')) + '</section>' +
+        (incident ? '<section class="card" aria-labelledby="incidents-title"><h2 id="incidents-title">Incidencias</h2><div class="field">' + info(incident, 'warn') + '</div></section>' : '') +
+        (scenario === 'provisional' ? '<section class="card" aria-labelledby="provisional-title"><h2 id="provisional-title">Concesiones directas provisionales</h2>' +
+          '<p class="caption">Son concesiones anteriores a la transición y se informan por separado de los permisos heredados del rol.</p></section>' : '') +
+        '</div></div><div class="actions">' + usersBack('Volver a Usuarios') + '</div>';
+    }
+
+    function deltaPanel(delta, heading = 'Cambios de permisos') {
+      return '<section class="card" aria-labelledby="delta-title"><h2 id="delta-title">' + safe(heading) + '</h2><div class="delta">' +
+        [['add', 'Se agregan'], ['remove', 'Se retiran'], ['keep', 'Se conservan']].map(([key, label]) => {
+          const names = delta[key];
+          const items = names.length ? '<ul class="light-list">' + names.map(name => {
+            const group = configurationGroups.find(({ keys }) => keys.includes(name));
+            return '<li>' + safe(permissions[name].label) + '<span class="muted">' + safe(group?.scope ?? 'Contexto clínico autorizado') + '</span></li>';
+          }).join('') + '</ul>' : list(names.map(name => permissions[name].label));
+          return '<section><h3>' + badge(label, key) + '</h3>' + items + '</section>';
+        }).join('') +
+        '</div></section>';
+    }
+
+    function cancelLink() {
+      if (state.route === 'asignar') return usersBack('Cancelar y volver a Usuarios');
+      const destinations = {
+        crear: ['Cancelar', 'prototipo-listado-detalle.html'],
+        renombrar: ['Cancelar y volver al rol', roleDetails + '101'],
+        baja: ['Cancelar y volver al rol', roleDetails + '102'],
+        configurar: ['Cancelar y volver al rol', roleDetails + '2']
+      };
+      const [name, target] = destinations[state.route];
+      return link(name, target);
+    }
+
+    function review() {
+      const views = {
+        crear: ['Revisar creación', 'Confirmar creación'],
+        renombrar: ['Revisar renombrado', 'Confirmar renombrado'],
+        baja: ['Revisar baja del rol', 'Confirmar baja del rol'],
+        configurar: ['Revisar permisos del rol', 'Confirmar permisos'],
+        asignar: ['Revisar cambio de rol', 'Confirmar cambio de rol']
+      };
+      const [heading, confirm] = views[state.route];
+      let content = '';
+      let unchanged = false;
+      const name = normalizeName(state.draft.name);
+      if (state.route === 'crear') {
+        content = '<section class="card"><h2>Nombre propuesto</h2><p class="proposed-role-name">' + safe(name.name) + '</p>' +
+          '<p class="caption">El rol personalizado empieza sin permisos ni usuarios asignados.</p></section>';
+      } else if (state.route === 'renombrar') {
+        unchanged = name.name === roles.apoyo.name;
+        content = '<section class="card role-change"><div class="pair">' +
+          '<div><h3>Nombre actual</h3><p class="role-change-name">' + safe(roles.apoyo.name) + '</p></div>' +
+          '<div><h3>Nombre nuevo</h3><p class="role-change-name">' + safe(name.name) + '</p></div></div>' +
+          (unchanged ? '' : '<p class="caption"><strong>El nombre anterior queda reservado para este mismo rol</strong>, incluso después de una baja. Se conservan el identificador, los permisos y las asignaciones.</p>') +
+          '</section>';
+      } else if (state.route === 'baja') {
+        content = '<section class="card role-change"><h2>' + safe(roles.recepcion.name) + '</h2>' +
+          facts([['Tipo', roles.recepcion.classification], ['Estado actual', 'Vigente'], ['Si confirmás', 'Retirado'], ['Usuarios asignados', '0']]) +
+          '<div class="pair"><div><h3>Qué cambia</h3><p>El rol deja de estar disponible para nuevas asignaciones.</p></div>' +
+          '<div><h3>Qué se conserva</h3><p>Su identificador, su historial y los nombres reservados para este rol.</p></div></div>' +
+          '<p class="caption">Si aparece una asignación antes de confirmar, la baja se bloquea para que la cuenta conserve su rol.</p></section>';
+      } else if (state.route === 'configurar') {
+        const delta = difference([...required, ...currentAdditional], [...required, ...state.draft.selected]);
+        unchanged = !delta.add.length && !delta.remove.length;
+        content = deltaPanel(delta) + '<section class="card"><h2>Cuentas con el rol kinesiologo</h2>' +
+          facts([['Total de cuentas asignadas', '3'], ['Dentro de tu ámbito de consulta', '2']]) +
+          list(['Profesional Demo 01', 'Profesional Demo 02']) +
+          '<p class="caption">Si confirmás cambios, la nueva composición se aplica a todas las cuentas con este rol y a las que se asignen en el futuro. El rol de cada cuenta se conserva.</p></section>';
+      } else {
+        const beforeRole = roles.apoyo;
+        const afterRole = assignmentDestinations[state.draft.target];
+        const delta = difference(beforeRole.permissions, afterRole.permissions);
+        unchanged = beforeRole === afterRole;
+        const roleSummary = (label, role) => '<div><h3>' + safe(label) + '</h3><p class="role-change-name">' + safe(role.name) +
+          '</p><p class="muted">' + safe(role.classification) + '</p></div>';
+        content = '<section class="card role-change"><h2>Cuenta de Lucía Demo</h2><div class="pair">' +
+          roleSummary('Rol anterior', beforeRole) + roleSummary(unchanged ? 'Rol propuesto' : 'Rol nuevo', afterRole) + '</div>' +
+          '<p class="caption">' + (unchanged ? 'La cuenta conserva su rol actual.' : 'El rol nuevo reemplazará al anterior. La cuenta seguirá teniendo un único rol.') +
+          ' Los perfiles y registros históricos se conservan.</p>' +
+          (afterRole.permissions.length ? '' : '<div class="field">' + info('Con el rol nuevo, la cuenta quedará sin permisos funcionales heredados.', 'warn') + '</div>') +
+          '</section>' + deltaPanel(delta, 'Cambios en los permisos heredados');
+      }
+
+      const unchangedNote = unchanged ? info('No hay cambios efectivos. La confirmación conserva el estado y no genera una auditoría de cambio.') : '';
+      return { heading, confirm: unchanged ? 'Confirmar sin cambios' : confirm, content, unchangedNote, unchanged };
+    }
+
+    function showReview() {
+      const proposal = review();
+      el('review-title').textContent = proposal.heading;
+      el('review-intro').hidden = ['crear', 'renombrar', 'baja'].includes(state.route);
+      el('review-body').innerHTML = '<div class="panels">' + proposal.content + proposal.unchangedNote + '</div>';
+      el('review-body').scrollTop = 0;
+      const confirm = el('confirm-review');
+      confirm.textContent = proposal.confirm;
+      confirm.className = 'button ' + (state.route === 'baja' ? 'danger' : 'primary');
+      if (!reviewDialog.open) reviewDialog.showModal();
+      el(state.route === 'baja' ? 'edit-review' : 'review-title').focus();
+    }
+
+    function returnToProposal(scenario = state.scenario, focus = true) {
+      state.step = 'form';
+      state.scenario = scenario;
+      state.error = '';
+      state.field = '';
+      history.replaceState(null, '', url(state.route, scenario));
+      if (focus) state.pendingFocus = 'proposal-action';
+      render();
+    }
+
+    function showFeedback(icon, heading, text) {
+      if (typeof window.Swal?.fire === 'function') {
+        return window.Swal.fire({
+          icon,
+          title: heading,
+          text,
+          confirmButtonText: 'Aceptar',
+          confirmButtonColor: '#4437c7',
+          returnFocus: false
+        });
+      }
+      el('feedback-title').textContent = heading;
+      el('feedback-text').textContent = text;
+      return new Promise(resolve => {
+        feedbackDialog.addEventListener('close', resolve, { once: true });
+        feedbackDialog.showModal();
+        el('feedback-close').focus();
+      });
+    }
+
+    async function confirmProposal() {
+      const { route, scenario } = state;
+      const { unchanged } = review();
+      const newAssignment = route === 'baja' && scenario === 'desactualizado';
+      const errorMessage = newAssignment ? 'Se asignó el rol a una cuenta después de la revisión. El rol sigue vigente y la baja quedó bloqueada.' : messages[scenario];
+      const [successTitle, errorTitle] = outcomes[route];
+      const icon = errorMessage ? 'error' : (unchanged ? 'info' : 'success');
+      const heading = errorMessage ? errorTitle : (unchanged ? 'Sin cambios efectivos' : successTitle);
+      const message = errorMessage || (unchanged
+        ? 'El ejemplo conserva el estado inicial.'
+        : 'Resultado simulado en este prototipo.');
+      returnToProposal(newAssignment ? 'asignado' : (errorMessage ? '' : scenario), false);
+      await showFeedback(icon, heading, message);
+      if (state.route === route && state.step === 'form') el(newAssignment ? 'retirement-blocked' : 'proposal-action')?.focus();
+    }
+
+    function render() {
+      const { route, scenario, step } = state;
+      const views = {
+        catalogo: showCatalog,
+        crear: () => editName(true),
+        renombrar: () => scenario === 'protegido' ?
+          title('Renombrar rol') + blocked('Los roles canónicos conservan su denominación.') : editName(false),
+        baja: editRetirement,
+        configurar: editPermissions,
+        asignar: editAssignment,
+        efectivos: showEffective
+      };
+      el('navigation').innerHTML = Object.entries(routes).map(([id, text]) => '<li><a href="' + url(id) + '"' +
+        (id === route ? ' aria-current="page"' : '') + '>' + text + '</a></li>').join('');
+      el('content').innerHTML = views[route]();
+      el('examples').innerHTML = '<details><summary>Estados de demostración de esta pantalla</summary><ul>' +
+        alternatives[route].map(([key, label]) => '<li><a href="' + url(route, key, reviewExamples.has(key) ? 'revision' : '') +
+          '">' + label + '</a></li>').join('') + '<li><a href="' + url(route) + '">Ejemplo base</a></li></ul></details>';
+      document.title = routes[route] + ' | Prototipo de KinesioSoft';
+      if (step === 'revision') {
+        showReview();
+      } else {
+        if (reviewDialog.open) reviewDialog.close();
+        if (state.pendingFocus) el(state.pendingFocus)?.focus();
+      }
+      state.pendingFocus = '';
+    }
+
+    function routeChanged() {
+      const [route, query = ''] = location.hash.slice(1).split('?');
+      const p = new URLSearchParams(query);
+      const next = page(route, p.get('muestra'), p.get('paso'));
+      const sameCase = next.route === state.route && next.scenario === state.scenario;
+      const initial = !state.route;
+      if (!sameCase) state.draft = draftFor(next.route, next.scenario, next.step);
+      const invalidReview = next.step === 'revision' ? validateDraft(next.route, state.draft) : null;
+      if (invalidReview) next.step = 'form';
+      const focusDefault = next.step === 'form' && ['crear', 'renombrar'].includes(next.route) &&
+        !['protegido', 'reservado'].includes(next.scenario) ? 'name' : 'page-title';
+      if (next.scenario !== state.scenario || next.route !== state.route || next.step !== state.step) {
+        state.error = '';
+        state.field = '';
+      }
+      Object.assign(state, next);
+      const suggestedError = next.step === 'form' && ['reservado', 'dependencia'].includes(next.scenario) && !sameCase
+        ? validateDraft(next.route, state.draft) : null;
+      const problem = invalidReview || suggestedError;
+      if (problem) {
+        state.error = problem.message;
+        state.field = problem.field;
+      }
+      state.pendingFocus = state.error ? 'error' : (initial ? '' : focusDefault);
+      render();
+    }
+
+    document.addEventListener('submit', async event => {
+      const form = event.target;
+      if (form.id !== 'proposal' && form.id !== 'confirm') return;
+      event.preventDefault();
+      if (!mutations.has(state.route) || blockedExamples[state.route]?.includes(state.scenario)) return;
+      if (form.id === 'confirm') {
+        if (state.step !== 'revision' || !reviewDialog.open) return;
+        await confirmProposal();
+        return;
+      }
+
+      const entries = new FormData(form);
+      if (state.route === 'crear' || state.route === 'renombrar') state.draft.name = entries.get('name') || '';
+      if (state.route === 'configurar') state.draft.selected = entries.getAll('optional');
+      if (state.route === 'asignar') state.draft.target = entries.get('target') || '';
+      const problem = validateDraft(state.route, state.draft);
+      if (problem) {
+        state.error = problem.message;
+        state.field = problem.field;
+        state.pendingFocus = 'error';
+        render();
+        return;
+      }
+
+      const next = url(state.route, state.scenario, 'revision');
+      if (location.hash === next) routeChanged();
+      else location.hash = next;
+    });
+    document.addEventListener('click', event => {
+      if (event.target.closest('[data-users-origin]')) {
+        el('users-origin').showModal();
+        return;
+      }
+      const errorLink = event.target.closest('[data-error-field]');
+      if (!errorLink) return;
+      event.preventDefault();
+      el(errorLink.dataset.errorField)?.focus();
+    });
+    el('edit-review').addEventListener('click', () => returnToProposal());
+    reviewDialog.addEventListener('cancel', event => {
+      event.preventDefault();
+      returnToProposal();
+    });
+    el('feedback-close').addEventListener('click', () => feedbackDialog.close());
+    el('users-origin-close').addEventListener('click', () => el('users-origin').close());
+    el('skip').addEventListener('click', event => {
+      event.preventDefault();
+      el('pantalla').focus();
+    });
+    window.addEventListener('hashchange', routeChanged);
+    routeChanged();
+  </script>
+</body>
+</html>
