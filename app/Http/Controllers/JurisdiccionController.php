@@ -2,62 +2,46 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreJurisdiccionRequest;
+use App\Http\Requests\UpdateJurisdiccionRequest;
 use App\Models\Jurisdiccion;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class JurisdiccionController extends Controller
 {
     public function index(): View
     {
+        Gate::authorize('viewAny', Jurisdiccion::class);
+
         $jurisdicciones = Jurisdiccion::query()
             ->orderBy('nombre')
             ->paginate(10);
 
-        return view('catalogos.jurisdicciones.index', compact('jurisdicciones'));
+        return view(
+            'catalogos.jurisdicciones.index',
+            compact('jurisdicciones')
+        );
     }
 
     public function create(): View
     {
+        Gate::authorize('create', Jurisdiccion::class);
+
         return view('catalogos.jurisdicciones.create');
     }
 
-    public function store(Request $request): RedirectResponse
-    {
-        $request->validate([
-            'nombre' => [
-                'required',
-                'string',
-                'max:255',
-                'regex:/^[\pL\s]+$/u',
-            ],
-        ], [
-            'nombre.regex' => 'El nombre solo puede contener letras y espacios.',
-        ]);
+    public function store(
+        StoreJurisdiccionRequest $request
+    ): RedirectResponse {
+        Gate::authorize('create', Jurisdiccion::class);
 
-        $nombre = trim($request->nombre);
+        $data = $request->validated();
+
+        $nombre = $data['nombre'];
         $slug = Str::slug($nombre);
-
-        $existeNombre = Jurisdiccion::where('nombre', $nombre)->exists();
-        if ($existeNombre) {
-            return back()
-                ->withErrors([
-                    'nombre' => 'Ya existe una jurisdicción con ese nombre.',
-                ])
-                ->withInput();
-        }
-
-        $existeSlug = Jurisdiccion::where('slug', $slug)->exists();
-        if ($existeSlug) {
-            return back()
-                ->withErrors([
-                    'nombre' => 'El nombre ingresado genera un slug que ya existe. Intente con una variante distinta.',
-                ])
-                ->withInput();
-        }
 
         Jurisdiccion::create([
             'nombre' => $nombre,
@@ -67,53 +51,32 @@ class JurisdiccionController extends Controller
 
         return redirect()
             ->route('catalogos.jurisdicciones.index')
-            ->with('success', 'Jurisdicción creada correctamente.');
+            ->with(
+                'success',
+                'Jurisdicción creada correctamente.'
+            );
     }
 
     public function edit(Jurisdiccion $jurisdiccion): View
     {
-        return view('catalogos.jurisdicciones.edit', compact('jurisdiccion'));
+        Gate::authorize('update', $jurisdiccion);
+
+        return view(
+            'catalogos.jurisdicciones.edit',
+            compact('jurisdiccion')
+        );
     }
 
-    public function update(Request $request, Jurisdiccion $jurisdiccion): RedirectResponse
-    {
-        $request->validate([
-            'nombre' => [
-                'required',
-                'string',
-                'max:255',
-                'regex:/^[\pL\s]+$/u',
-            ],
-        ], [
-            'nombre.regex' => 'El nombre solo puede contener letras y espacios.',
-        ]);
+    public function update(
+        UpdateJurisdiccionRequest $request,
+        Jurisdiccion $jurisdiccion
+    ): RedirectResponse {
+        Gate::authorize('update', $jurisdiccion);
 
-        $nombre = trim($request->nombre);
+        $data = $request->validated();
+
+        $nombre = $data['nombre'];
         $slug = Str::slug($nombre);
-
-        $existeNombre = Jurisdiccion::where('nombre', $nombre)
-            ->where('id', '!=', $jurisdiccion->id)
-            ->exists();
-
-        if ($existeNombre) {
-            return back()
-                ->withErrors([
-                    'nombre' => 'Ya existe una jurisdicción con ese nombre.',
-                ])
-                ->withInput();
-        }
-
-        $existeSlug = Jurisdiccion::where('slug', $slug)
-            ->where('id', '!=', $jurisdiccion->id)
-            ->exists();
-
-        if ($existeSlug) {
-            return back()
-                ->withErrors([
-                    'nombre' => 'El nombre ingresado genera un slug que ya existe. Intente con una variante distinta.',
-                ])
-                ->withInput();
-        }
 
         $jurisdiccion->update([
             'nombre' => $nombre,
@@ -122,11 +85,17 @@ class JurisdiccionController extends Controller
 
         return redirect()
             ->route('catalogos.jurisdicciones.index')
-            ->with('success', 'Jurisdicción actualizada correctamente.');
+            ->with(
+                'success',
+                'Jurisdicción actualizada correctamente.'
+            );
     }
 
-    public function toggleActivo(Jurisdiccion $jurisdiccion): RedirectResponse
-    {
+    public function toggleActivo(
+        Jurisdiccion $jurisdiccion
+    ): RedirectResponse {
+        Gate::authorize('toggleActivo', $jurisdiccion);
+
         $jurisdiccion->update([
             'activo' => ! $jurisdiccion->activo,
         ]);

@@ -2,16 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreTituloProfesionalRequest;
+use App\Http\Requests\UpdateTituloProfesionalRequest;
 use App\Models\TituloProfesional;
-use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
-use Illuminate\Http\RedirectResponse;
 
 class TituloProfesionalController extends Controller
 {
     public function index(): View
     {
+        Gate::authorize('viewAny', TituloProfesional::class);
+
         $titulos = TituloProfesional::orderBy('nombre')->paginate(10);
 
         return view('catalogos.titulos.index', compact('titulos'));
@@ -19,35 +23,20 @@ class TituloProfesionalController extends Controller
 
     public function create(): View
     {
+        Gate::authorize('create', TituloProfesional::class);
+
         return view('catalogos.titulos.create');
     }
 
-    public function store(Request $request): RedirectResponse
-    {
-        $request->validate([
-            'nombre' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-        ]);
+    public function store(
+        StoreTituloProfesionalRequest $request
+    ): RedirectResponse {
+        Gate::authorize('create', TituloProfesional::class);
 
-        $nombre = trim($request->nombre);
+        $data = $request->validated();
+
+        $nombre = $data['nombre'];
         $slug = Str::slug($nombre);
-
-        // validar duplicado por nombre
-        if (TituloProfesional::where('nombre', $nombre)->exists()) {
-            return back()->withErrors([
-                'nombre' => 'Ya existe un título profesional con ese nombre.',
-            ])->withInput();
-        }
-
-        // validar duplicado por slug
-        if (TituloProfesional::where('slug', $slug)->exists()) {
-            return back()->withErrors([
-                'nombre' => 'El nombre ingresado genera un slug duplicado.',
-            ])->withInput();
-        }
 
         TituloProfesional::create([
             'nombre' => $nombre,
@@ -57,34 +46,29 @@ class TituloProfesionalController extends Controller
 
         return redirect()
             ->route('catalogos.titulos.index')
-            ->with('success', 'Título profesional creado correctamente.');
+            ->with(
+                'success',
+                'Título profesional creado correctamente.'
+            );
     }
 
     public function edit(TituloProfesional $titulo): View
     {
+        Gate::authorize('update', $titulo);
+
         return view('catalogos.titulos.edit', compact('titulo'));
     }
 
-    public function update(Request $request, TituloProfesional $titulo): RedirectResponse
-    {
-        $request->validate([
-            'nombre' => ['required', 'string', 'max:255'],
-        ]);
+    public function update(
+        UpdateTituloProfesionalRequest $request,
+        TituloProfesional $titulo
+    ): RedirectResponse {
+        Gate::authorize('update', $titulo);
 
-        $nombre = trim($request->nombre);
+        $data = $request->validated();
+
+        $nombre = $data['nombre'];
         $slug = Str::slug($nombre);
-
-        if (TituloProfesional::where('nombre', $nombre)->where('id', '!=', $titulo->id)->exists()) {
-            return back()->withErrors([
-                'nombre' => 'Ya existe un título profesional con ese nombre.',
-            ])->withInput();
-        }
-
-        if (TituloProfesional::where('slug', $slug)->where('id', '!=', $titulo->id)->exists()) {
-            return back()->withErrors([
-                'nombre' => 'El nombre ingresado genera un slug duplicado.',
-            ])->withInput();
-        }
 
         $titulo->update([
             'nombre' => $nombre,
@@ -93,11 +77,17 @@ class TituloProfesionalController extends Controller
 
         return redirect()
             ->route('catalogos.titulos.index')
-            ->with('success', 'Título profesional actualizado correctamente.');
+            ->with(
+                'success',
+                'Título profesional actualizado correctamente.'
+            );
     }
 
-    public function toggleActivo(TituloProfesional $titulo): RedirectResponse
-    {
+    public function toggleActivo(
+        TituloProfesional $titulo
+    ): RedirectResponse {
+        Gate::authorize('toggleActivo', $titulo);
+
         $titulo->update([
             'activo' => ! $titulo->activo,
         ]);

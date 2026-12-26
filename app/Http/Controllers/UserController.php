@@ -2,31 +2,31 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Usuarios\ActualizarUsuarioAction;
+use App\Actions\Usuarios\CambiarEstadoUsuarioAction;
+use App\Actions\Usuarios\CrearUsuarioAction;
 use App\Enums\RoleEnum;
-use App\Models\Paciente;
+use App\Exceptions\Usuarios\NoSePuedeDesactivarUnicoSuperadminException;
+use App\Http\Requests\StoreUserRequest;
+use App\Http\Requests\UpdateUserRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class UserController extends Controller
 {
+    public function __construct(
+        private readonly CrearUsuarioAction $crearUsuarioAction,
+        private readonly ActualizarUsuarioAction $actualizarUsuarioAction,
+        private readonly CambiarEstadoUsuarioAction $cambiarEstadoUsuarioAction
+    ) {}
+
     public function index(Request $request): View
     {
-        /** @var User $usuarioAutenticado */
-        $usuarioAutenticado = Auth::user();
-
-        abort_unless(
-            $usuarioAutenticado->hasAnyRole([
-                RoleEnum::ADMINISTRADOR->value,
-                RoleEnum::SUPERADMIN->value,
-            ]),
-            403
-        );
+        Gate::authorize('viewAny', User::class);
 
         $usuarios = User::query()
             ->with(['roles', 'paciente', 'kinesiologa'])
@@ -67,16 +67,10 @@ class UserController extends Controller
 
     public function create(): View
     {
+        Gate::authorize('create', User::class);
+
         /** @var User $usuarioAutenticado */
         $usuarioAutenticado = Auth::user();
-
-        abort_unless(
-            $usuarioAutenticado->hasAnyRole([
-                RoleEnum::ADMINISTRADOR->value,
-                RoleEnum::SUPERADMIN->value,
-            ]),
-            403
-        );
 
         $rolesDisponibles = $usuarioAutenticado->esSuperadmin()
             ? [
@@ -92,61 +86,17 @@ class UserController extends Controller
         return view('usuarios.create', compact('rolesDisponibles'));
     }
 
-    public function store(Request $request): RedirectResponse
-    {
-        /** @var User $usuarioAutenticado */
-        $usuarioAutenticado = Auth::user();
+    public function store(
+        StoreUserRequest $request
+    ): RedirectResponse {
+        Gate::authorize('create', User::class);
 
-        abort_unless(
-            $usuarioAutenticado->hasAnyRole([
-                RoleEnum::ADMINISTRADOR->value,
-                RoleEnum::SUPERADMIN->value,
-            ]),
-            403
+        $data = $request->validated();
+
+        $this->crearUsuarioAction->ejecutar(
+            $data,
+            RoleEnum::from($data['rol'])
         );
-
-        $rolesPermitidos = $usuarioAutenticado->esSuperadmin()
-            ? [
-                RoleEnum::PACIENTE->value,
-                RoleEnum::KINESIOLOGO->value,
-                RoleEnum::ADMINISTRADOR->value,
-            ]
-            : [
-                RoleEnum::PACIENTE->value,
-                RoleEnum::KINESIOLOGO->value,
-            ];
-
-        $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'apellido' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'confirmed', 'min:8'],
-            'rol' => ['required', Rule::in($rolesPermitidos)],
-        ]);
-
-        DB::transaction(function () use ($request) {
-            $user = User::create([
-                'name' => $request->name,
-                'apellido' => $request->apellido,
-                'email' => $request->email,
-                'password' => Hash::make($request->password),
-                'activo' => true,
-            ]);
-
-            $user->assignRole($request->rol);
-
-            if ($request->rol === RoleEnum::PACIENTE->value) {
-                $paciente = Paciente::create([
-                    'user_id' => $user->id,
-                    'nro_historia_clinica' => 'TEMP',
-                    'observaciones' => null,
-                ]);
-
-                $paciente->update([
-                    'nro_historia_clinica' => 'HC-' . str_pad($paciente->id, 6, '0', STR_PAD_LEFT),
-                ]);
-            }
-        });
 
         return redirect()
             ->route('usuarios.index')
@@ -155,20 +105,10 @@ class UserController extends Controller
 
     public function edit(User $user): View
     {
+        Gate::authorize('update', $user);
+
         /** @var User $usuarioAutenticado */
         $usuarioAutenticado = Auth::user();
-
-        abort_unless(
-            $usuarioAutenticado->hasAnyRole([
-                RoleEnum::ADMINISTRADOR->value,
-                RoleEnum::SUPERADMIN->value,
-            ]),
-            403
-        );
-
-        if ($usuarioAutenticado->esAdministrador() && ($user->esAdministrador() || $user->esSuperadmin())) {
-            abort(403);
-        }
 
         $user->load('roles');
 
@@ -195,74 +135,21 @@ class UserController extends Controller
         return view('usuarios.edit', compact('user', 'rolesDisponibles', 'rolActual'));
     }
 
-    public function update(Request $request, User $user): RedirectResponse
-    {
-        /** @var User $usuarioAutenticado */
-        $usuarioAutenticado = Auth::user();
+    public function update(
+        UpdateUserRequest $request,
+        User $user
+    ): RedirectResponse {
+        Gate::authorize('update', $user);
 
-        abort_unless(
-            $usuarioAutenticado->hasAnyRole([
-                RoleEnum::ADMINISTRADOR->value,
-                RoleEnum::SUPERADMIN->value,
-            ]),
-            403
+        $data = $request->validated();
+
+        Gate::authorize('changeRole', [$user, $data['rol']]);
+
+        $this->actualizarUsuarioAction->ejecutar(
+            $user,
+            $data,
+            RoleEnum::from($data['rol'])
         );
-
-        if ($usuarioAutenticado->esAdministrador() && ($user->esAdministrador() || $user->esSuperadmin())) {
-            abort(403);
-        }
-
-        $rolesPermitidos = $usuarioAutenticado->esSuperadmin()
-            ? [
-                RoleEnum::PACIENTE->value,
-                RoleEnum::KINESIOLOGO->value,
-                RoleEnum::ADMINISTRADOR->value,
-                RoleEnum::SUPERADMIN->value,
-            ]
-            : [
-                RoleEnum::PACIENTE->value,
-                RoleEnum::KINESIOLOGO->value,
-            ];
-
-        $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'apellido' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
-            'rol' => ['required', Rule::in($rolesPermitidos)],
-        ]);
-
-        if ($user->esSuperadmin() && $request->rol !== RoleEnum::SUPERADMIN->value) {
-            abort(403, 'No se puede cambiar el rol de un superadmin desde esta pantalla.');
-        }
-
-        DB::transaction(function () use ($request, $user) {
-            $user->load('roles');
-
-            $rolAnterior = $user->roles->pluck('name')->first();
-            $rolNuevo = $request->rol;
-
-            $user->update([
-                'name' => $request->name,
-                'apellido' => $request->apellido,
-                'email' => $request->email,
-            ]);
-
-            if ($rolAnterior !== $rolNuevo) {
-                $user->syncRoles([$rolNuevo]);
-
-                if ($rolNuevo === RoleEnum::PACIENTE->value && ! $user->paciente) {
-                    $paciente = Paciente::create([
-                        'user_id' => $user->id,
-                        'nro_historia_clinica' => 'TEMP',
-                        'observaciones' => null,
-                    ]);
-
-                    $paciente->update([
-                        'nro_historia_clinica' => 'HC-' . str_pad($paciente->id, 6, '0', STR_PAD_LEFT),
-                    ]);
-                }
-            }
-        });
 
         return redirect()
             ->route('usuarios.index')
@@ -271,67 +158,19 @@ class UserController extends Controller
 
     public function toggleActivo(User $user): RedirectResponse
     {
-        /** @var User $usuarioAutenticado */
-        $usuarioAutenticado = Auth::user();
+        Gate::authorize('toggleActivo', $user);
 
-        abort_unless(
-            $usuarioAutenticado->hasAnyRole([
-                RoleEnum::ADMINISTRADOR->value,
-                RoleEnum::SUPERADMIN->value,
-            ]),
-            403
-        );
-
-        if (
-            $usuarioAutenticado->esAdministrador()
-            && ($user->esAdministrador() || $user->esSuperadmin())
-        ) {
-            abort(403);
+        try {
+            $usuarioActualizado = $this
+                ->cambiarEstadoUsuarioAction
+                ->ejecutar($user);
+        } catch (NoSePuedeDesactivarUnicoSuperadminException $exception) {
+            return redirect()
+                ->route('usuarios.index')
+                ->with('warning', $exception->getMessage());
         }
 
-        if ($user->esSuperadmin() && $user->activo) {
-            $cantidadSuperadminsActivos = User::query()
-                ->where('activo', true)
-                ->whereHas('roles', function ($query) {
-                    $query->where(
-                        'name',
-                        RoleEnum::SUPERADMIN->value
-                    );
-                })
-                ->count();
-
-            if ($cantidadSuperadminsActivos <= 1) {
-                return redirect()
-                    ->route('usuarios.index')
-                    ->with(
-                        'warning',
-                        'No se puede desactivar al único superadmin activo.'
-                    );
-            }
-        }
-
-        DB::transaction(function () use ($user) {
-            $user->activo = ! (bool) $user->activo;
-
-            if (! $user->activo) {
-                $user->remember_token = null;
-            }
-
-            $user->save();
-
-            if (
-                ! $user->activo
-                && config('session.driver') === 'database'
-            ) {
-                $sessionTable = config('session.table') ?: 'sessions';
-
-                DB::table($sessionTable)
-                    ->where('user_id', $user->getKey())
-                    ->delete();
-            }
-        });
-
-        $mensaje = $user->activo
+        $mensaje = $usuarioActualizado->activo
             ? 'Usuario activado correctamente.'
             : 'Usuario inactivado correctamente.';
 

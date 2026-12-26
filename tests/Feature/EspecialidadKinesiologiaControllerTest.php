@@ -114,6 +114,57 @@ class EspecialidadKinesiologiaControllerTest extends TestCase
         ]);
     }
 
+    public function test_store_normalizes_nombre_before_persisting(): void
+    {
+        $admin = $this->adminUser();
+
+        $response = $this
+            ->actingAs($admin)
+            ->post(route('catalogos.especialidades.store'), [
+                'nombre' => '  Kinesiología   Deportiva  ',
+            ]);
+
+        $response->assertRedirect(
+            route('catalogos.especialidades.index')
+        );
+
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseHas('especialidades_kinesiologia', [
+            'nombre' => 'Kinesiología Deportiva',
+            'slug' => 'kinesiologia-deportiva',
+            'activo' => 1,
+        ]);
+    }
+
+    public function test_store_rejects_invalid_nombre_characters(): void
+    {
+        $admin = $this->adminUser();
+
+        $response = $this
+            ->from(route('catalogos.especialidades.create'))
+            ->actingAs($admin)
+            ->post(route('catalogos.especialidades.store'), [
+                'nombre' => 'Kinesiología / Deportiva',
+            ]);
+
+        $response->assertRedirect(
+            route('catalogos.especialidades.create')
+        );
+
+        $response->assertSessionHasErrors([
+            'nombre' =>
+            'El nombre solo puede contener letras y espacios.',
+        ]);
+
+        $this->assertDatabaseMissing(
+            'especialidades_kinesiologia',
+            [
+                'nombre' => 'Kinesiología / Deportiva',
+            ]
+        );
+    }
+
     public function test_store_requires_nombre(): void
     {
         $admin = $this->adminUser();
@@ -124,8 +175,14 @@ class EspecialidadKinesiologiaControllerTest extends TestCase
                 'nombre' => '',
             ]);
 
-        $response->assertRedirect(route('catalogos.especialidades.create'));
-        $response->assertSessionHasErrors('nombre');
+        $response->assertRedirect(
+            route('catalogos.especialidades.create')
+        );
+
+        $response->assertSessionHasErrors([
+            'nombre' =>
+            'Debe ingresar el nombre de la especialidad.',
+        ]);
     }
 
     public function test_store_rejects_duplicate_nombre(): void
@@ -144,8 +201,14 @@ class EspecialidadKinesiologiaControllerTest extends TestCase
                 'nombre' => 'Kinesiología Deportiva',
             ]);
 
-        $response->assertRedirect(route('catalogos.especialidades.create'));
-        $response->assertSessionHasErrors('nombre');
+        $response->assertRedirect(
+            route('catalogos.especialidades.create')
+        );
+
+        $response->assertSessionHasErrors([
+            'nombre' =>
+            'Ya existe una especialidad de kinesiología con ese nombre.',
+        ]);
     }
 
     public function test_store_generates_slug_automatically(): void
@@ -178,10 +241,13 @@ class EspecialidadKinesiologiaControllerTest extends TestCase
                 'nombre' => 'Kinesiologia Deportiva',
             ]);
 
-        $response->assertRedirect(route('catalogos.especialidades.create'));
-        $response->assertSessionHasErrors('nombre');
+        $response->assertRedirect(
+            route('catalogos.especialidades.create')
+        );
+
         $response->assertSessionHasErrors([
-            'nombre' => 'El nombre ingresado genera un slug que ya existe. Intente con una variante distinta.',
+            'nombre' =>
+            'El nombre ingresado genera un slug que ya existe. Intente con una variante distinta.',
         ]);
     }
 
@@ -226,6 +292,145 @@ class EspecialidadKinesiologiaControllerTest extends TestCase
         ]);
     }
 
+    public function test_update_normalizes_nombre_before_persisting(): void
+    {
+        $admin = $this->adminUser();
+
+        $especialidad = EspecialidadKinesiologia::create([
+            'nombre' => 'Kinesiología Deportiva',
+            'slug' => 'kinesiologia-deportiva',
+            'activo' => true,
+        ]);
+
+        $response = $this
+            ->actingAs($admin)
+            ->put(
+                route(
+                    'catalogos.especialidades.update',
+                    $especialidad
+                ),
+                [
+                    'nombre' =>
+                    '  Kinesiología   Traumatológica  ',
+                ]
+            );
+
+        $response->assertRedirect(
+            route('catalogos.especialidades.index')
+        );
+
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseHas(
+            'especialidades_kinesiologia',
+            [
+                'id' => $especialidad->id,
+                'nombre' => 'Kinesiología Traumatológica',
+                'slug' => 'kinesiologia-traumatologica',
+            ]
+        );
+    }
+
+    public function test_update_rejects_invalid_nombre_characters(): void
+    {
+        $admin = $this->adminUser();
+
+        $especialidad = EspecialidadKinesiologia::create([
+            'nombre' => 'Kinesiología Deportiva',
+            'slug' => 'kinesiologia-deportiva',
+            'activo' => true,
+        ]);
+
+        $response = $this
+            ->from(
+                route(
+                    'catalogos.especialidades.edit',
+                    $especialidad
+                )
+            )
+            ->actingAs($admin)
+            ->put(
+                route(
+                    'catalogos.especialidades.update',
+                    $especialidad
+                ),
+                [
+                    'nombre' => 'Kinesiología / Traumatológica',
+                ]
+            );
+
+        $response->assertRedirect(
+            route(
+                'catalogos.especialidades.edit',
+                $especialidad
+            )
+        );
+
+        $response->assertSessionHasErrors([
+            'nombre' =>
+            'El nombre solo puede contener letras y espacios.',
+        ]);
+
+        $this->assertDatabaseHas(
+            'especialidades_kinesiologia',
+            [
+                'id' => $especialidad->id,
+                'nombre' => 'Kinesiología Deportiva',
+                'slug' => 'kinesiologia-deportiva',
+            ]
+        );
+    }
+
+    public function test_update_requires_nombre(): void
+    {
+        $admin = $this->adminUser();
+
+        $especialidad = EspecialidadKinesiologia::create([
+            'nombre' => 'Kinesiología Deportiva',
+            'slug' => 'kinesiologia-deportiva',
+            'activo' => true,
+        ]);
+
+        $response = $this
+            ->from(
+                route(
+                    'catalogos.especialidades.edit',
+                    $especialidad
+                )
+            )
+            ->actingAs($admin)
+            ->put(
+                route(
+                    'catalogos.especialidades.update',
+                    $especialidad
+                ),
+                [
+                    'nombre' => '',
+                ]
+            );
+
+        $response->assertRedirect(
+            route(
+                'catalogos.especialidades.edit',
+                $especialidad
+            )
+        );
+
+        $response->assertSessionHasErrors([
+            'nombre' =>
+            'Debe ingresar el nombre de la especialidad.',
+        ]);
+
+        $this->assertDatabaseHas(
+            'especialidades_kinesiologia',
+            [
+                'id' => $especialidad->id,
+                'nombre' => 'Kinesiología Deportiva',
+                'slug' => 'kinesiologia-deportiva',
+            ]
+        );
+    }
+
     public function test_update_allows_same_nombre_for_same_record(): void
     {
         $admin = $this->adminUser();
@@ -267,7 +472,10 @@ class EspecialidadKinesiologiaControllerTest extends TestCase
             ]);
 
         $response->assertRedirect(route('catalogos.especialidades.edit', $especialidad2));
-        $response->assertSessionHasErrors('nombre');
+        $response->assertSessionHasErrors([
+            'nombre' =>
+            'Ya existe una especialidad de kinesiología con ese nombre.',
+        ]);
     }
 
     public function test_update_rejects_when_new_nombre_generates_duplicate_slug(): void
