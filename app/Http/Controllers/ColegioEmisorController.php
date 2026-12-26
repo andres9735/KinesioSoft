@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Catalogos\ActualizarColegioEmisorAction;
+use App\Actions\Catalogos\CambiarEstadoColegioEmisorAction;
+use App\Actions\Catalogos\CrearColegioEmisorAction;
 use App\Http\Requests\StoreColegioEmisorRequest;
 use App\Http\Requests\UpdateColegioEmisorRequest;
 use App\Models\ColegioEmisor;
@@ -12,6 +15,12 @@ use Illuminate\View\View;
 
 class ColegioEmisorController extends Controller
 {
+    public function __construct(
+        private readonly CrearColegioEmisorAction $crearColegioEmisorAction,
+        private readonly ActualizarColegioEmisorAction $actualizarColegioEmisorAction,
+        private readonly CambiarEstadoColegioEmisorAction $cambiarEstadoColegioEmisorAction
+    ) {}
+
     public function index(): View
     {
         Gate::authorize('viewAny', ColegioEmisor::class);
@@ -49,26 +58,7 @@ class ColegioEmisorController extends Controller
 
         $data = $request->validated();
 
-        $nombre = preg_replace(
-            '/\s+/',
-            ' ',
-            trim($data['nombre'])
-        );
-
-        $sigla = mb_strtoupper(
-            preg_replace(
-                '/\s+/',
-                ' ',
-                trim($data['sigla'])
-            )
-        );
-
-        ColegioEmisor::create([
-            'nombre' => $nombre,
-            'sigla' => $sigla,
-            'jurisdiccion_id' => $data['jurisdiccion_id'],
-            'activo' => true,
-        ]);
+        $this->crearColegioEmisorAction->ejecutar($data);
 
         return redirect()
             ->route('catalogos.colegios.index')
@@ -104,25 +94,10 @@ class ColegioEmisorController extends Controller
 
         $data = $request->validated();
 
-        $nombre = preg_replace(
-            '/\s+/',
-            ' ',
-            trim($data['nombre'])
+        $this->actualizarColegioEmisorAction->ejecutar(
+            $colegio,
+            $data
         );
-
-        $sigla = mb_strtoupper(
-            preg_replace(
-                '/\s+/',
-                ' ',
-                trim($data['sigla'])
-            )
-        );
-
-        $colegio->update([
-            'nombre' => $nombre,
-            'sigla' => $sigla,
-            'jurisdiccion_id' => $data['jurisdiccion_id'],
-        ]);
 
         return redirect()
             ->route('catalogos.colegios.index')
@@ -137,11 +112,12 @@ class ColegioEmisorController extends Controller
     ): RedirectResponse {
         Gate::authorize('toggleActivo', $colegio);
 
-        $colegio->update([
-            'activo' => ! $colegio->activo,
-        ]);
+        $colegioActualizado =
+            $this->cambiarEstadoColegioEmisorAction->ejecutar(
+                $colegio
+            );
 
-        $mensaje = $colegio->activo
+        $mensaje = $colegioActualizado->activo
             ? 'Colegio emisor activado correctamente.'
             : 'Colegio emisor inactivado correctamente.';
 

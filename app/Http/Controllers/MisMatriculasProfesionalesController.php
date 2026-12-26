@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Kinesiologas\ActualizarMatriculaProfesionalAction;
+use App\Actions\Kinesiologas\CambiarEstadoMatriculaProfesionalAction;
+use App\Actions\Kinesiologas\CrearMatriculaProfesionalAction;
+use App\Exceptions\Kinesiologas\NoSePuedeInactivarUltimaMatriculaActivaException;
 use App\Http\Requests\StoreMatriculaProfesionalRequest;
 use App\Http\Requests\UpdateMatriculaProfesionalRequest;
 use App\Models\ColegioEmisor;
@@ -16,6 +20,12 @@ use Illuminate\View\View;
 
 class MisMatriculasProfesionalesController extends Controller
 {
+    public function __construct(
+        private readonly CrearMatriculaProfesionalAction $crearMatriculaProfesionalAction,
+        private readonly ActualizarMatriculaProfesionalAction $actualizarMatriculaProfesionalAction,
+        private readonly CambiarEstadoMatriculaProfesionalAction $cambiarEstadoMatriculaProfesionalAction
+    ) {}
+
     public function index(): View
     {
         Gate::authorize(
@@ -69,14 +79,10 @@ class MisMatriculasProfesionalesController extends Controller
         $kinesiologa = $this->obtenerKinesiologaAutenticada();
         $data = $request->validated();
 
-        MatriculaProfesionalKinesiologia::create([
-            'kinesiologa_id' => $kinesiologa->id,
-            'nro_matricula_profesional' =>
-            $data['nro_matricula_profesional'],
-            'jurisdiccion_id' => $data['jurisdiccion_id'],
-            'colegio_emisor_id' => $data['colegio_emisor_id'],
-            'activa' => true,
-        ]);
+        $this->crearMatriculaProfesionalAction->ejecutar(
+            $kinesiologa,
+            $data
+        );
 
         return redirect()
             ->route('perfil.kinesiologa.matriculas.index')
@@ -121,12 +127,10 @@ class MisMatriculasProfesionalesController extends Controller
 
         $data = $request->validated();
 
-        $matricula->update([
-            'nro_matricula_profesional' =>
-            $data['nro_matricula_profesional'],
-            'jurisdiccion_id' => $data['jurisdiccion_id'],
-            'colegio_emisor_id' => $data['colegio_emisor_id'],
-        ]);
+        $this->actualizarMatriculaProfesionalAction->ejecutar(
+            $matricula,
+            $data
+        );
 
         return redirect()
             ->route('perfil.kinesiologa.matriculas.index')
@@ -141,26 +145,15 @@ class MisMatriculasProfesionalesController extends Controller
     ): RedirectResponse {
         Gate::authorize('toggleActiva', $matricula);
 
-        $kinesiologa = $this->obtenerKinesiologaAutenticada();
-
-        if ($matricula->activa) {
-            $cantidadActivas = $kinesiologa->matriculasProfesionales()
-                ->where('activa', true)
-                ->count();
-
-            if ($cantidadActivas <= 1) {
-                return redirect()
-                    ->route('perfil.kinesiologa.matriculas.index')
-                    ->with(
-                        'warning',
-                        'No puede inactivar su última matrícula activa.'
-                    );
-            }
+        try {
+            $matricula = $this
+                ->cambiarEstadoMatriculaProfesionalAction
+                ->ejecutar($matricula);
+        } catch (NoSePuedeInactivarUltimaMatriculaActivaException $e) {
+            return redirect()
+                ->route('perfil.kinesiologa.matriculas.index')
+                ->with('warning', $e->getMessage());
         }
-
-        $matricula->update([
-            'activa' => ! $matricula->activa,
-        ]);
 
         $mensaje = $matricula->activa
             ? 'Matrícula profesional activada correctamente.'

@@ -2,16 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Catalogos\ActualizarJurisdiccionAction;
+use App\Actions\Catalogos\CambiarEstadoJurisdiccionAction;
+use App\Actions\Catalogos\CrearJurisdiccionAction;
 use App\Http\Requests\StoreJurisdiccionRequest;
 use App\Http\Requests\UpdateJurisdiccionRequest;
 use App\Models\Jurisdiccion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class JurisdiccionController extends Controller
 {
+    public function __construct(
+        private readonly CrearJurisdiccionAction $crearJurisdiccionAction,
+        private readonly ActualizarJurisdiccionAction $actualizarJurisdiccionAction,
+        private readonly CambiarEstadoJurisdiccionAction $cambiarEstadoJurisdiccionAction
+    ) {}
+
     public function index(): View
     {
         Gate::authorize('viewAny', Jurisdiccion::class);
@@ -40,14 +48,7 @@ class JurisdiccionController extends Controller
 
         $data = $request->validated();
 
-        $nombre = $data['nombre'];
-        $slug = Str::slug($nombre);
-
-        Jurisdiccion::create([
-            'nombre' => $nombre,
-            'slug' => $slug,
-            'activo' => true,
-        ]);
+        $this->crearJurisdiccionAction->ejecutar($data);
 
         return redirect()
             ->route('catalogos.jurisdicciones.index')
@@ -75,13 +76,10 @@ class JurisdiccionController extends Controller
 
         $data = $request->validated();
 
-        $nombre = $data['nombre'];
-        $slug = Str::slug($nombre);
-
-        $jurisdiccion->update([
-            'nombre' => $nombre,
-            'slug' => $slug,
-        ]);
+        $this->actualizarJurisdiccionAction->ejecutar(
+            $jurisdiccion,
+            $data
+        );
 
         return redirect()
             ->route('catalogos.jurisdicciones.index')
@@ -96,11 +94,12 @@ class JurisdiccionController extends Controller
     ): RedirectResponse {
         Gate::authorize('toggleActivo', $jurisdiccion);
 
-        $jurisdiccion->update([
-            'activo' => ! $jurisdiccion->activo,
-        ]);
+        $jurisdiccionActualizada =
+            $this->cambiarEstadoJurisdiccionAction->ejecutar(
+                $jurisdiccion
+            );
 
-        $mensaje = $jurisdiccion->activo
+        $mensaje = $jurisdiccionActualizada->activo
             ? 'Jurisdicción activada correctamente.'
             : 'Jurisdicción inactivada correctamente.';
 
