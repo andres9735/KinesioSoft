@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuditoriaController;
 use App\Http\Controllers\CatalogoController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ColegioEmisorController;
 use App\Http\Controllers\EspecialidadKinesiologiaController;
 use App\Http\Controllers\JurisdiccionController;
@@ -17,10 +18,8 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})
-    ->middleware(['auth', 'verified', 'perfil.completo'])
+Route::get('/dashboard', DashboardController::class)
+    ->middleware(['auth', 'perfil.completo', 'verified'])
     ->name('dashboard');
 
 /*
@@ -75,11 +74,9 @@ Route::middleware(['auth', 'perfil.kinesiologo'])->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])
-        ->middleware('perfil.completo')
         ->name('profile.edit');
 
     Route::patch('/profile', [ProfileController::class, 'update'])
-        ->middleware('perfil.completo')
         ->name('profile.update');
 });
 
@@ -89,7 +86,11 @@ Route::middleware('auth')->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'perfil.completo'])->group(function () {
+Route::middleware([
+    'auth',
+    'perfil.completo',
+    'verified',
+])->group(function () {
     Route::prefix('perfil-profesional/matriculas')
         ->name('perfil.kinesiologa.matriculas.')
         ->group(function () {
@@ -135,6 +136,7 @@ Route::middleware([
     'auth',
     'perfil.completo',
     'admin.or.superadmin',
+    'verified',
 ])->group(function () {
 
     /*
