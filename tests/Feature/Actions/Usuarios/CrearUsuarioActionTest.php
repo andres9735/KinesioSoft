@@ -46,11 +46,6 @@ class CrearUsuarioActionTest extends TestCase
         $this->assertNotNull($user->paciente);
         $this->assertSame($user->id, $user->paciente->user_id);
 
-        $this->assertMatchesRegularExpression(
-            '/^HC-\d{6}$/',
-            $user->paciente->nro_historia_clinica
-        );
-
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
             'name' => $data['name'],
@@ -61,9 +56,13 @@ class CrearUsuarioActionTest extends TestCase
 
         $this->assertDatabaseHas('pacientes', [
             'user_id' => $user->id,
-            'nro_historia_clinica' =>
-            $user->paciente->nro_historia_clinica,
+            'direccion' => null,
+            'contacto_emergencia_nombre' => null,
+            'contacto_emergencia_telefono' => null,
+            'activo' => true,
         ]);
+
+        $this->assertDatabaseCount('historias_clinicas', 0);
 
         $auditoria = Auditoria::query()->sole();
 
@@ -139,10 +138,10 @@ class CrearUsuarioActionTest extends TestCase
         $auditoria = Auditoria::query()->sole();
 
         $this->assertSame($actor->id, $auditoria->actor_user_id);
-        $this->assertSame('Admin Auditoria', $auditoria->actor_nombre);
+        $this->assertSame('Admin Auditoria', $auditoria->actor_nombre_snapshot);
         $this->assertSame(
             'admin.auditoria@example.com',
-            $auditoria->actor_email
+            $auditoria->actor_email_snapshot
         );
 
         $this->assertSame($user->id, $auditoria->auditable_id);
