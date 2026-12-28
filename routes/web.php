@@ -11,6 +11,7 @@ use App\Http\Controllers\CategoriaClinicaController;
 use App\Http\Controllers\ColegioEmisorController;
 use App\Http\Controllers\ConfiguracionAgendaController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DescargarDocumentoClinicoController;
 use App\Http\Controllers\DiagnosticoClinicoController;
 use App\Http\Controllers\EjercicioDomiciliarioController;
 use App\Http\Controllers\EspecialidadKinesiologiaController;
@@ -18,10 +19,12 @@ use App\Http\Controllers\GeografiaController;
 use App\Http\Controllers\HistorialConfiguracionAgendaController;
 use App\Http\Controllers\JurisdiccionController;
 use App\Http\Controllers\MisMatriculasProfesionalesController;
+use App\Http\Controllers\MisTurnosController;
 use App\Http\Controllers\PerfilKinesiologaController;
 use App\Http\Controllers\PerfilPacienteController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PruebaFuncionalController;
+use App\Http\Controllers\SolicitarTurnoController;
 use App\Http\Controllers\TecnicaTerapeuticaController;
 use App\Http\Controllers\TipoEquipoTerapeuticoController;
 use App\Http\Controllers\TituloProfesionalController;
@@ -35,6 +38,25 @@ Route::get('/', function () {
 Route::get('/dashboard', DashboardController::class)
     ->middleware(['auth', 'perfil.completo', 'verified'])
     ->name('dashboard');
+
+Route::get('/documentos-clinicos/{documento}/descargar', DescargarDocumentoClinicoController::class)
+    ->middleware(['auth', 'verified', 'perfil.completo'])
+    ->name('documentos-clinicos.download');
+
+Route::get('/turnos/mis-turnos', [MisTurnosController::class, 'index'])
+    ->middleware(['auth', 'verified', 'perfil.completo', 'perfil.paciente'])
+    ->name('turnos.mis-turnos.index');
+
+Route::middleware(['auth', 'verified', 'perfil.completo', 'perfil.paciente'])->group(function () {
+    Route::get('/turnos/solicitar', [SolicitarTurnoController::class, 'create'])
+        ->name('turnos.solicitar.create');
+    Route::get('/turnos/solicitar/disponibilidad', [SolicitarTurnoController::class, 'disponibilidad'])
+        ->name('turnos.solicitar.disponibilidad');
+    Route::get('/turnos/solicitar/profesionales-disponibles', [SolicitarTurnoController::class, 'profesionalesDisponibles'])
+        ->name('turnos.solicitar.profesionales-disponibles');
+    Route::post('/turnos/solicitar', [SolicitarTurnoController::class, 'store'])
+        ->name('turnos.solicitar.store');
+});
 
 /*
 |--------------------------------------------------------------------------
