@@ -23,17 +23,286 @@ Stack actual:
 - PHPUnit para pruebas automatizadas.
 - Spatie Permission para roles/permisos.
 
-## Estado del incremento UC–07
+## Estado del último incremento — UC–06 Gestionar Mis turnos
+
+**UC–06: IMPLEMENTADO, VERIFICADO Y CERRADO mediante el commit que incorpora la certificación de 6.18**, hasta su alcance implementado y certificado, con dependencias externas y límites de evidencia expresamente identificados.
+
+**No hay un nuevo incremento iniciado ni autorizado.** Agenda Diaria Automática y los demás procesos externos requieren alcance, preparación y autorización independientes; no se inician por este cierre.
+
+Rama esperada:
+
+`feature/turnos-gestionar-mis-turnos`
+
+Commit base del incremento:
+
+`6c9dcd63160ca60603547feab7eb6afe525ee653` — `docs: cerrar UC-07 Solicitar turno V2`.
+
+UC–07 Solicitar turno V2 está **CERRADO** y constituye infraestructura previa que debe preservarse junto con Agenda. Su detalle posterior se conserva como antecedente, sin subpasos pendientes ni autorización para reejecutarlo.
+
+### Fuentes autoritativas de UC–06 V1.0
+
+Las seis fuentes están **APROBADAS Y CONGELADAS** y disponibles localmente en:
+
+- `docs/_codex_sources/turnos/uc06/UC06_DECISIONES_FUNCIONALES_D01_D18_V1.0.md`.
+- `docs/_codex_sources/turnos/uc06/UC06_ESPECIFICACION_FUNCIONAL_V1.0.md`.
+- `docs/_codex_sources/turnos/uc06/UC06_MATRIZ_ARMONIZACION_DEPENDENCIAS_V1.0.md`.
+- `docs/_codex_sources/turnos/uc06/UC06_DISENO_TECNICO_CONSOLIDADO_V1.0.md`.
+- `docs/_codex_sources/turnos/uc06/UC06_DISENO_UX_CONSOLIDADO_V1.0.md`.
+- `docs/_codex_sources/turnos/uc06/UC06_PLANIFICACION_INCREMENTAL_V1.0.md`.
+
+Estas fuentes permanecen excluidas de Git mediante la regla existente de `.git/info/exclude` y deben conservarse disponibles para Codex, sin modificar sus contenidos ni las exclusiones.
+
+Las decisiones D-01–D-18 gobiernan el comportamiento funcional, desarrollado por la especificación; la matriz delimita armonización y dependencias, y los diseños DT/UX y la planificación se subordinan a esas reglas. La documentación histórica de UC–06 y los README previos no sustituyen estas fuentes ni determinan el incremento activo.
+
+Los bloques de UC–07 de este archivo describen el cierre y las garantías a preservar. Las armonizaciones expresamente aprobadas por UC–06, como la ocupación por En atención y la autorización individual de Turno, sólo podrán ejecutarse en sus subpasos autorizados; no implican reabrir decisiones ni alterar reglas ajenas al delta aprobado.
+
+### Planificación y estado de UC–06
+
+La planificación incremental V1.0 contiene 18 subpasos en cinco fases:
+
+| Fase | Subpasos | Alcance |
+| --- | --- | --- |
+| A | 6.01–6.03 | Preparación documental, rama y baseline. |
+| B | 6.04–6.08 | Consultas y detalle. |
+| C | 6.09–6.13 | Confirmación, cancelación e integridad. |
+| D | 6.14–6.15 | Interfaz y experiencia de usuario. |
+| E | 6.16–6.18 | Integraciones, regresión y cierre. |
+
+- **6.01: COMPLETADO Y CERTIFICADO**; fuentes incorporadas localmente, con integridad y exclusión de Git verificadas.
+- **6.02: COMPLETADO**; preparación de rama y actualización de este archivo, versionadas en `f59ca2b`.
+- **6.03: COMPLETADO Y CERTIFICADO**; baseline técnico inicial de UC–06 satisfactorio.
+- **6.04: IMPLEMENTADO, VERIFICADO Y CERRADO** en `97b9ac3`; estados y ocupación de agenda conforme a DT-01.
+- **6.05: IMPLEMENTADO, VERIFICADO Y CERRADO** en `f1c103a`; clasificación de Próximos e Historial conforme a D-14 y DT-02.
+- **6.06: IMPLEMENTADO, VERIFICADO Y CERRADO** en `458a308`; filtros y búsqueda conforme a DT-11 y UX-02.
+- **6.07: IMPLEMENTADO, VERIFICADO Y CERRADO** en `ecef8f9`; autorización por turno conforme a D-09 y DT-04.
+- **6.08: IMPLEMENTADO, CORREGIDO, CERTIFICADO Y CERRADO** en `10a2b55`; detalle autorizado y seguridad documental D-09/R4 dentro del alcance disponible, con C-02 / DT-03 pendiente según el bloque de cierre.
+- **6.09: IMPLEMENTADO, VERIFICADO Y CERRADO** en `a1c662d`; infraestructura transaccional compartida conforme a DT-05 y DT-06, con concurrencia real MariaDB pendiente de 6.13.
+- **6.10: IMPLEMENTADO, VERIFICADO Y CERRADO** en `cb607b2`; Confirmar asistencia conforme a D-06, D-09–D-12 y DT-05–DT-08.
+- **6.11: IMPLEMENTADO, VERIFICADO Y CERRADO** en `eea2d15`; infraestructura de intención durable, única e idempotente de evaluación del cupo conforme a DT-09.
+- **6.12: IMPLEMENTADO, VERIFICADO Y CERRADO** en `9bd7586`; cancelación transaccional e idempotente, con auditoría e intención durable atómicas conforme a D-04 y DT-05–DT-09.
+- **6.13: IMPLEMENTADO, VERIFICADO Y CERRADO** en `616085b57b425e873ff0e957b0d558cb26add136`.
+- **6.14: IMPLEMENTADO, VERIFICADO Y CERRADO** en `5a9c6edce1a0b18ff4c031cb542d4a646b0e8323`.
+- **6.15: IMPLEMENTADO, VERIFICADO Y CERRADO mediante el commit que incorpora esta certificación**.
+- **6.16: IMPLEMENTADO, VERIFICADO Y CERRADO mediante el commit que incorpora esta certificación**, hasta el alcance disponible y con dependencias externas pendientes explícitas.
+- **6.17: IMPLEMENTADO, VERIFICADO Y CERRADO mediante el commit que incorpora esta certificación**, con regresión ordinaria integral PASS y evidencia MariaDB/visual previa reutilizada explícitamente.
+- **6.18: COMPLETADO Y CERRADO mediante el commit que incorpora el informe definitivo y la matriz de los 40 criterios**, sin anticipar su hash. No quedan subpasos de UC–06 autorizados para ejecución automática.
+
+El cierre de 6.12, versionado en `9bd7586`, comprendió la revisión de los cuatro archivos certificados, la actualización de seguimiento en `AGENTS.md` y el único commit expresamente solicitado. Esa autorización no habilitaba repetir pruebas, builds o migraciones ni iniciar 6.13.
+
+El cierre formal de 6.13 quedó versionado en `616085b57b425e873ff0e957b0d558cb26add136`; el de 6.14, en `5a9c6edce1a0b18ff4c031cb542d4a646b0e8323`; el de 6.15, en `cdf196bc0bc98f84bfb93967bba019c1db6a595a`; el de 6.16, en `d73af11ef98d77ebb81de59a56ada35d9af4639c`; y el de 6.17, en `ee3d2577c2899c791e842e53e1f45b542ae2ab98`. El cierre definitivo de 6.18 y de UC–06 queda formalizado mediante el commit que incorpora su informe. Estos estados no autorizan por sí solos staging, commit, push, merge, PR, despliegues, nuevas ejecuciones, limpieza de datos ni iniciar otro incremento.
+
+### UC–06 — Baseline inicial certificado (6.03)
+
+**Estado: CERTIFICADO.** Referencia técnica previa al cierre documental: `f59ca2b4f8f081576032d646ef7f7a73f830fbbd`, sin modificaciones funcionales.
+
+- PHPUnit, `php artisan test`: **2231 tests / 14391 assertions PASS**.
+- JavaScript: **155 tests PASS**, correspondientes a **150 del wizard** y **5 de bloqueo-form**.
+- Verificaciones de sintaxis JavaScript del wizard y su archivo de pruebas: **PASS**.
+- `npm run build`: **PASS, 94 módulos**.
+- MariaDB, `php vendor/bin/phpunit -c phpunit.mysql.xml`: **30 tests / 1219 assertions PASS**.
+- MariaDB: base aislada **`kinesiosoft_uc07_test`**, preflight satisfactorio y autorización explícita del usuario para su reinicialización.
+- **No se detectaron regresiones en las suites ejecutadas**; Git sin modificaciones funcionales. Este cierre modifica únicamente `AGENTS.md`.
+
+La certificación MariaDB, incluido el preflight y la autorización para reinicialización, se registra conforme al resultado satisfactorio informado por el usuario al autorizar este cierre. En este cierre documental no se reejecutan pruebas, builds ni migraciones.
+
+Este es el baseline inicial certificado de UC–06. Los resultados de UC–07 conservados abajo permanecen como antecedentes históricos independientes.
+
+### UC–06 — Verificación y cierre de 6.04
+
+- Pruebas focalizadas: **274 tests / 1401 assertions PASS**.
+- Regresión completa, `php artisan test`: **2239 tests / 14414 assertions PASS**.
+- Sintaxis PHP y Pint sobre los diez archivos PHP modificados: **PASS**.
+- `git diff --check`: **PASS**.
+- La revisión de cierre conserva el mismo código certificado, sin modificaciones posteriores a las pruebas; durante este cierre sólo se actualiza `AGENTS.md` antes del commit.
+- JavaScript (**155 PASS**), sintaxis JavaScript, build (**PASS, 94 módulos**) y MariaDB (**30 tests / 1219 assertions PASS**) conservan sus resultados históricos de 6.03; **no se repitieron durante 6.04** y no constituyen una recertificación de esos alcances para el cambio actual.
+
+### UC–06 — Verificación y cierre de 6.05
+
+- Pruebas focalizadas: **348 tests / 2497 assertions PASS**.
+- Regresión completa, `php artisan test`: **2279 tests / 14693 assertions PASS**, con SQLite `:memory:`.
+- Sintaxis PHP, Pint acotado en modo `--test` y `git diff --check`: **PASS**.
+- El código revisado coincide con el certificado; no se modificó después de las pruebas ni se repitieron durante este cierre.
+- JavaScript, sintaxis JavaScript, build y MariaDB conservan la certificación histórica de 6.03 indicada arriba; **no se repitieron durante 6.05**.
+
+### UC–06 — Verificación y cierre de 6.06
+
+- Mis turnos, rutas y accesibilidad: **141 tests / 1195 assertions PASS**.
+- Focalizadas ampliadas: **393 tests / 2815 assertions PASS**.
+- Regresión completa, `php artisan test`: **2324 tests / 15019 assertions PASS**, con SQLite `:memory:`.
+- Sintaxis PHP, Pint acotado en modo `--test` y `git diff --check`: **PASS**.
+- `npm run build`: **PASS, 94 módulos**.
+- Los seis archivos revisados coinciden con el código certificado; no se modificaron después de las pruebas ni se repitieron pruebas o build durante este cierre.
+- JavaScript, sintaxis JavaScript y MariaDB conservan la certificación histórica de 6.03 indicada arriba; **no se repitieron durante 6.06**.
+
+### UC–06 — Verificación y cierre de 6.07
+
+- `TurnoPolicyTest`: **60 tests / 276 assertions PASS**.
+- Focalizadas ampliadas: **544 tests / 3467 assertions PASS**.
+- Regresión completa, `php artisan test`: **2384 tests / 15295 assertions PASS**, con SQLite `:memory:`.
+- Sintaxis PHP, Pint acotado en modo `--test` y `git diff --check`: **PASS**.
+- Los dos archivos revisados coinciden con el código certificado, sin modificaciones posteriores a las pruebas; no se repitieron pruebas durante este cierre.
+- JavaScript y MariaDB conservan sus resultados históricos de 6.03; build conserva su resultado de 6.06 (**PASS, 94 módulos**). **No se repitieron durante 6.07**.
+
+### UC–06 — Verificación y cierre de 6.08
+
+- Política documental, descarga privada y detalle de Mis turnos: **233 tests / 1680 assertions PASS**.
+- Focalizadas de UC–06, UC–07 y Agenda: **334 tests / 2307 assertions PASS**.
+- Regresión completa, `php artisan test`: **2453 tests / 15907 assertions PASS**, con SQLite `:memory:`, PDO SQLite y configuración sin caché.
+- Corrección **D-09/R4 CERTIFICADA**: la autorización documental del paciente revalida propiedad, origen permitido y asociación persistida con Primera consulta del mismo paciente; los rechazos por URL directa se verificaron mediante HTTP antes de abrir storage, preservando los accesos legítimos de la profesional asignada y los permisos administrativos existentes.
+- Sintaxis PHP, Pint acotado en modo `--test` y `git diff --check`: **PASS**; verificaciones finales con código de salida 0.
+- Último `npm run build`: **PASS, 94 módulos**, durante la implementación de 6.08 antes de la corrección documental. No se repitió después de esa corrección, que no afectó recursos frontend, ni durante este cierre.
+- Los trece archivos revisados coinciden por hashes con el código certificado, sin modificaciones posteriores a las pruebas; durante este cierre sólo se actualiza `AGENTS.md`, sin repetir pruebas.
+- JavaScript, sintaxis JavaScript y MariaDB conservan sus resultados históricos de 6.03; **no se repitieron durante 6.08**.
+- **Dependencia C-02 / DT-03 PENDIENTE:** integración clínica de datos reales de planes y sesiones de Seguimiento todavía sin infraestructura externa disponible ni certificación. El detalle muestra únicamente los datos administrativos reales y el estado vacío correspondiente; no declara completada esa integración.
+
+### UC–06 — Verificación y cierre de 6.09
+
+- Pruebas específicas de infraestructura: **23 tests / 230 assertions PASS**.
+- Focalizadas de UC–06, UC–07 y Agenda: **616 tests / 4313 assertions PASS**.
+- Regresión completa, `php artisan test`: **2476 tests / 16137 assertions PASS**, con SQLite `:memory:`, PDO SQLite y configuración sin caché.
+- Sintaxis PHP, Pint acotado en modo `--test` y `git diff --check`: **PASS**, con código de salida 0.
+- Infraestructura sin transiciones ni efectos funcionales propios: mutex y relectura en orden kinesióloga → paciente → turno, rechazo de recursos reasignados y callback transaccional sin reintentos automáticos. El consumidor debe autorizar y revalidar sus reglas dentro del callback.
+- Los tres archivos coinciden por hashes con el código certificado, sin modificaciones posteriores a las pruebas; durante este cierre sólo se actualiza `AGENTS.md`, sin repetir pruebas.
+- JavaScript y sintaxis JavaScript conservan los resultados históricos de 6.03; build conserva su último **PASS, 94 módulos** de 6.08; MariaDB conserva su certificación histórica de 6.03. **No se repitieron durante 6.09**.
+- **Concurrencia real MariaDB PENDIENTE de 6.13:** SQLite verifica el contrato de solicitudes de locks, relectura y rollback; no certifica concurrencia real, esperas por bloqueos ni ausencia de deadlocks en MariaDB.
+- **Dependencia C-02 / DT-03 PENDIENTE:** la integración clínica externa de planes y sesiones reales de Seguimiento continúa sin infraestructura disponible ni certificación.
+
+### UC–06 — Verificación y cierre de 6.10
+
+- Pruebas específicas de Confirmar asistencia: **58 tests / 389 assertions PASS**.
+- Focalizadas de autorización, transacciones, UC–07 y Agenda: **629 tests / 4225 assertions PASS**.
+- Regresión completa, `php artisan test`: **2534 tests / 16526 assertions PASS**, con SQLite `:memory:`, PDO SQLite y configuración sin caché.
+- Sintaxis PHP, Pint acotado en modo `--test`, `git diff --check` y verificación de whitespace de los archivos nuevos: **PASS**, con código de salida 0 en las verificaciones finales.
+- **Idempotencia y auditoría verificadas en el alcance de 6.10:** primera confirmación Pendiente → Confirmado sólo con inicio estrictamente futuro, sin anticipación mínima; replay autorizado sin nuevas escrituras ni auditorías, incluso después del inicio, sin reactivar estados posteriores. Programación y ocupación de agenda preservadas.
+- Autorización y revalidación sobre el turno releído dentro de la transacción compartida, con locks kinesióloga → paciente → turno. Transición y auditoría obligatoria atómicas; los fallos impiden efectos parciales.
+- Los seis archivos coinciden por hashes con el código certificado, sin modificaciones posteriores a las pruebas; durante este cierre sólo se actualiza `AGENTS.md`, sin repetir pruebas.
+- JavaScript y sintaxis JavaScript conservan los resultados históricos de 6.03; build conserva su último **PASS, 94 módulos** de 6.08; MariaDB conserva su certificación histórica de 6.03. **No se repitieron durante 6.10**.
+- **Concurrencia real MariaDB PENDIENTE de 6.13:** las pruebas SQLite no certifican carreras, esperas por bloqueos ni ausencia de deadlocks en MariaDB.
+- **Dependencia C-02 / DT-03 PENDIENTE:** integración clínica externa de planes y sesiones reales de Seguimiento todavía sin infraestructura disponible ni certificación.
+- **Enlaces seguros y comunicaciones externas PENDIENTES:** el contexto de canal no valida enlaces ni implementa su resolución o envío de comunicaciones; su autorización específica corresponde al canal antes de invocar la Action compartida.
+
+### UC–06 — Verificación y cierre de 6.11
+
+- Pruebas específicas de intención durable: **46 tests / 435 assertions PASS**.
+- Focalizadas de UC–06, UC–07, Agenda y auditoría: **703 tests / 4842 assertions PASS**.
+- Regresión completa, `php artisan test`: **2580 tests / 16961 assertions PASS**, con SQLite `:memory:`, PDO SQLite y configuración sin caché.
+- Sintaxis PHP, Pint acotado en modo `--test`, `git diff --check` y verificación de whitespace de los archivos nuevos: **PASS**, con código de salida 0 en las verificaciones finales.
+- Infraestructura persistente implementada: intención vinculada a la auditoría de cancelación mediante `auditoria_cancelacion_id` con `UNIQUE`, claves foráneas restrictivas y contexto mínimo del horario liberado, sin contenido clínico. Cancelaciones distintas pueden compartir profesional y horario.
+- Registro idempotente dentro de una transacción activa en la misma conexión; rollback conjunto con la auditoría verificado. El replay no duplica ni reabre intenciones. `procesado_at` nulo identifica pendiente y una fecha identifica procesamiento efectivo futuro, sin implementar un consumidor.
+- Los cuatro archivos coinciden por hashes con el código certificado, sin modificaciones posteriores a las pruebas; durante este cierre sólo se actualiza `AGENTS.md`, sin repetir pruebas.
+- Migración aditiva preparada para una única tabla InnoDB; esquema y restricciones verificados en SQLite y DDL compilado para MariaDB 10.4.32 mediante `pretend`, **sin conexión al servidor ni ejecución real de la migración sobre MariaDB**.
+- **Certificación real MariaDB PENDIENTE de 6.13:** la compilación del DDL y las pruebas SQLite no certifican ejecución, carreras, esperas por bloqueos ni deadlocks en MariaDB.
+- **Integración funcional con cancelación PENDIENTE de 6.12:** esta infraestructura no cancela turnos ni modifica su ocupación. Procesos externos de evaluación, candidatos, ofertas y comunicaciones permanecen pendientes y no fueron implementados.
+- **Dependencia C-02 / DT-03 PENDIENTE:** la integración clínica externa de planes y sesiones reales de Seguimiento continúa sin infraestructura disponible ni certificación.
+- JavaScript y sintaxis JavaScript conservan los resultados históricos de 6.03; build conserva su último **PASS, 94 módulos** de 6.08; MariaDB conserva su certificación histórica de 6.03. **No se repitieron durante 6.11**.
+
+### UC–06 — Verificación y cierre de 6.12
+
+- Pruebas específicas de cancelación: **72 tests / 799 assertions PASS**.
+- Focalizadas de UC–06, UC–07, Agenda y auditoría: **775 tests / 5641 assertions PASS**.
+- Regresión completa, `php artisan test`: **2652 tests / 17760 assertions PASS**, con SQLite `:memory:`, PDO SQLite y configuración sin caché.
+- Sintaxis PHP, Pint acotado en modo `--test`, diff y whitespace de los archivos nuevos: **PASS**. `git diff --check` y `git diff --cached --check` se verifican en este cierre.
+- Cancelación transaccional e idempotente implementada para Primera consulta y Seguimiento: Pendiente/Confirmado → Cancelado, con límite inclusivo de **12 horas corridas** revalidado después de los locks kinesióloga → paciente → turno y autorización sobre el turno persistido.
+- Estado, auditoría obligatoria e intención durable vinculada a la auditoría se registran atómicamente en la misma conexión y transacción. Los fallos revierten los tres efectos y preservan la ocupación previa; no se ejecutan procesos externos.
+- Replay autorizado sin nuevas escrituras, auditorías, liberaciones ni intenciones, incluso después del inicio; no reactiva otros estados. Se preservan programación, motivo original y documentos; el motivo administrativo es opcional y se conserva únicamente en la auditoría de la cancelación efectiva.
+- Los cuatro archivos coinciden por hashes con el código certificado, sin modificaciones posteriores a las pruebas; durante este cierre sólo se actualiza `AGENTS.md`, sin repetir pruebas.
+- **Certificación de concurrencia real MariaDB PENDIENTE de 6.13:** SQLite verifica contratos de locks, relectura y rollback, pero no certifica carreras, esperas por bloqueos ni ausencia de deadlocks en MariaDB.
+- **Dependencia C-02 / DT-03 PENDIENTE:** no se inventan planes ni sesiones reales de Seguimiento, no se consumen prestaciones ni se modifican otros turnos; la integración clínica externa continúa sin infraestructura disponible ni certificación.
+- **Integraciones externas, enlaces seguros y comunicaciones PENDIENTES:** la intención durable no implementa evaluación efectiva, candidatos, ofertas ni notificaciones; el contexto de canal requiere validación específica previa y no implementa enlaces. La interfaz de autogestión permanece pendiente de sus subpasos posteriores.
+- JavaScript y sintaxis JavaScript conservan los resultados históricos de 6.03; build conserva su último **PASS, 94 módulos** de 6.08; MariaDB conserva su certificación histórica de 6.03. **No se repitieron durante 6.12**.
+
+### UC–06 — Certificación y cierre definitivo de 6.13
+
+- **Estado: IMPLEMENTADO, VERIFICADO Y CERRADO en `616085b57b425e873ff0e957b0d558cb26add136`.**
+- Certificación detallada: `docs/implementacion/turnos-gestionar-mis-turnos-613-certificacion.md`, con alcance, incidencias, entorno, SHA-256 certificados y limitaciones.
+- Regresión ordinaria de Fase C: dirigidas **259 tests / 2040 assertions PASS**; completa **2712 tests / 17947 assertions PASS**, con `testing`, PDO SQLite `:memory:` y configuración sin caché; suite MariaDB especial excluida.
+- Lint de **11 archivos PHP**, Pint acotado en modo `--test` y `git diff --check`: **PASS**. Las huellas del servicio, soporte y conjunto de once archivos permanecen certificadas.
+- MariaDB **10.4.32 / InnoDB / REPEATABLE-READ**, destino exclusivo `127.0.0.1:3306/kinesiosoft_uc06_613_test`: **V1 2 tests / 49 assertions PASS**, **V2-A 1 test / 21 assertions PASS** y **V2-B 27 tests / 609 assertions PASS**.
+- V2-B certificó **25 esperas reales, 8 carreras y 26 límites entre casos**, mutex compartidos, transiciones, revalidación, idempotencia, recuperación UNIQUE, timeout 1205, deadlock 1213 y rollback. Auditoría posterior **PASS**: sin residuos ni conexiones ajenas; esquema intacto, con 48 migraciones y 44 tablas.
+- Incidencias corregidas: fuga de conexiones del harness (cierre explícito de conexiones propias incluso ante excepciones) y recuperación UNIQUE productiva (lectura actual mediante `lockForUpdate()` en la misma conexión/transacción, conservando `firstOrCreate()` y su savepoint). Guards y assertions originales preservados.
+- MariaDB y SQLite son certificaciones separadas; no sumar sus cantidades ni las validaciones V1/V2-A/V2-B como una única ejecución. Las dirigidas forman parte del alcance de la regresión ordinaria completa. SQLite no certifica locking real y el ensayo de deadlock no implica ausencia universal de deadlocks.
+- **C-02 / DT-03 e integraciones externas PENDIENTES:** planes y sesiones clínicas reales, evaluación efectiva de cupos, candidatos, ofertas, enlaces seguros y comunicaciones continúan fuera de esta certificación.
+- Los antecedentes de UC–07 y de 6.03–6.12 se conservan, incluidas las menciones históricas de MariaDB entonces pendiente. JavaScript y build conservan sus resultados históricos; esta fase documental no repite pruebas, builds ni migraciones.
+
+### UC–06 — Certificación técnica y manual de 6.14
+
+- **Estado: IMPLEMENTADO, VERIFICADO Y CERRADO** en `5a9c6edce1a0b18ff4c031cb542d4a646b0e8323`.
+- Certificación detallada: `docs/implementacion/turnos-gestionar-mis-turnos-614-certificacion.md`.
+- Alcance: Confirmar asistencia y Cancelar turno desde el detalle de Mis turnos, referencia cifrada de programación, diálogos explícitos y recuperación del detalle vigente. Se reutilizan las Actions y las garantías transaccionales certificadas en 6.13, sin modificar esa infraestructura.
+- Pruebas PHP acotadas: **1207 tests / 8555 assertions PASS**; regresión UC–07: **62 tests / 586 assertions PASS**. JavaScript: **26 pruebas nuevas y 155 existentes PASS**. Lint y Pint acotados: **PASS**; build: **PASS, 95 módulos**. Son resultados previamente aprobados; no se reejecutan en esta fase documental ni constituyen una nueva suite PHP global.
+- Revisión estática **R1 satisfactoria** y **validación manual principal satisfactoria**, conforme a la certificación aprobada por el usuario, sobre SQLite temporal aislado con **48 migraciones y 44 tablas**. Auditoría final informada: **5 registros en auditorías, 3 intenciones y 12 turnos sintéticos**, conservados fuera del repositorio, sin limpieza en esta fase.
+- La validación manual no recertifica concurrencia MariaDB ni repite exhaustivamente los bordes temporales, CSRF, propiedad e idempotencia cubiertos automáticamente. La certificación MariaDB de 6.13 permanece histórica e intacta, sin nueva ejecución.
+- Observaciones UX registradas al cerrar **6.14**, atendidas en **6.15**: CSP de la fuente externa en el entorno temporal y diferenciación del indicador de progreso durante el diálogo respecto del envío efectivo; el alcance y la certificación se detallan en el bloque siguiente.
+- **C-02 / DT-03 e integraciones externas PENDIENTES:** planes y sesiones clínicas reales, evaluación efectiva de cupos, candidatos, ofertas, enlaces seguros y comunicaciones no se consideran resueltos por 6.14.
+- La transición posterior se registra en el bloque de **6.15** siguiente, conservando íntegros los resultados y limitaciones de **6.14**.
+
+### UC–06 — Certificación y cierre de 6.15: UX final
+
+- **6.15: IMPLEMENTADO, VERIFICADO Y CERRADO mediante el commit que incorpora esta certificación.** No se anticipa el hash de ese commit.
+- Certificación detallada: `docs/implementacion/turnos-gestionar-mis-turnos-615-certificacion.md`.
+- Alcance literal de la planificación V1.0: **Completar mensajes, estados vacíos, responsive, navegación por teclado, accesibilidad y preservación del contexto.**
+- Mejoras acotadas a Mis turnos: tipografía local sin solicitudes a `fonts.bunny.net` ni relajación de CSP, salto al contenido, foco accesible, recuperación de filtros/paginación y estados vacíos; indicador de progreso limitado al transporte y mensajes diferenciados para rechazos HTTP conocidos y resultados inciertos. Se conservan las Actions, autorización, privacidad y garantías transaccionales certificadas.
+- PHP dirigido: **290 tests / 2402 assertions PASS**, con SQLite `:memory:` y configuración de testing aislada. JavaScript: **41 pruebas de Mis turnos y 155 existentes PASS**. Lint, Pint acotado y `git diff --check`: **PASS**; build: **PASS, 95 módulos**. Son certificaciones separadas, sin nueva regresión integral ni repetición de MariaDB de 6.13.
+- Validación manual: **cuatro comprobaciones UX satisfactorias**, conforme al resultado informado por el usuario; SQLite temporal aislado con **48 migraciones y 44 tablas**, auditoría final **PASS**. No se incorporan al repositorio auxiliares, sesiones, claves ni evidencia temporal.
+- La revisión manual es acotada y no constituye una auditoría exhaustiva de accesibilidad o navegadores ni una certificación de concurrencia MariaDB. **C-02 / DT-03 e integraciones externas permanecen PENDIENTES**; no son defectos de UX resueltos por 6.15. La regresión integral corresponde a 6.17.
+- La transición posterior se registra en el bloque de **6.16** siguiente. Se conserva la certificación de UX de 6.15, sin repetir sus pruebas visuales o build.
+
+### UC–06 — Verificación y cierre de integraciones de 6.16
+
+- **6.16: IMPLEMENTADO, VERIFICADO Y CERRADO mediante el commit que incorpora esta certificación**, sin anticipar su hash y sin declarar implementados consumidores externos pendientes.
+- Alcance literal V1.0: **Verificar contratos con UC-07, Agenda, Seguimientos, UC-08, enlaces, recordatorios y adelantamiento; distinguir lo implementado de lo pendiente.** Certificación: `docs/implementacion/turnos-gestionar-mis-turnos-616-certificacion.md`.
+- Pruebas PHP dirigidas: **45 tests / 617 assertions PASS**, PHP 8.2.12 / PHPUnit 11.5.55; `testing`, configuración sin caché y SQLite `:memory:` efectivo, con PDO MySQL ausente. Lint del test ampliado, Pint acotado `--test` y `git diff --check`: **PASS**.
+- Se añadió un único recorrido HTTP a la prueba existente de integración: UC-07 → confirmar → cancelar/replay → reservar nuevamente el cupo, verificando D-01, ocupación, originales privados, auditoría e intención única pendiente. Se reutilizaron pruebas administrativas de Seguimiento, estados profesionales, programación obsoleta, canal prevalidado, autorización, CSRF y rollback. No se modificaron Actions ni infraestructura certificada.
+- **Implementado y verificable:** integración administrativa con UC-07 y Agenda, autorización, privacidad documental, auditoría e idempotencia; confirmación conserva ocupación y cancelación la libera. El registro durable de intención está operativo, separado de su procesamiento futuro.
+- **Preparado sin consumidor operativo:** contexto `ENLACE_SEGURO` de las Actions y registro de intención con `procesado_at`. El enum no valida enlaces; la referencia cifrada del portal no es un enlace externo. No se certifica procesamiento asíncrono por existir una intención pendiente.
+- **Pendientes externos:** C-02 / DT-03 (planes y sesiones reales), inicio/restauración clínica de UC-08, reprogramación profesional completa, resolución/vigencia/revocación de enlaces, recordatorios/Agenda Diaria Automática, evaluación efectiva, candidatos, ofertas y aceptación. UC-06 respeta estados profesionales y preserva otros turnos; eso no certifica los flujos clínicos ausentes ni las decisiones DX-01–DX-07.
+- La certificación MariaDB de 6.13 y las validaciones visuales de 6.14–6.15 se reutilizan como antecedentes separados, sin repetición durante 6.16. La regresión integral y la transición posterior se registran en el bloque de **6.17** siguiente; se conservan los resultados y límites de 6.16.
+
+### UC–06 — Regresión integral y cierre de 6.17
+
+- **6.17: IMPLEMENTADO, VERIFICADO Y CERRADO mediante el commit que incorpora esta certificación**, sin anticipar su hash. Certificación: `docs/implementacion/turnos-gestionar-mis-turnos-617-certificacion.md`.
+- Alcance literal V1.0: **Ejecutar regresión integral, pruebas PHP/JavaScript, build, integraciones MariaDB y verificaciones manuales de UX.** Conforme a la autorización específica, se ejecutaron PHP/JavaScript globales y build; MariaDB y UX manual reutilizan las evidencias certificadas de 6.13–6.15, sin nuevas ejecuciones.
+- Suite PHP ordinaria completa, sin filtros: **2760 tests / 18474 assertions PASS**, exit code 0, 08:15.712; PHP 8.2.12 / PHPUnit 11.5.55. Sin failures, errors, skipped, risky ni warnings. Preflight efectivo: `testing`, configuración sin caché y SQLite `:memory:`, con PDO MySQL ausente en el proceso PHPUnit. Se invocó PHPUnit directamente con `phpunit.xml` para conservar `-n` y las extensiones restringidas; no se repitió la suite global.
+- JavaScript completo: **196 PASS / 0 FAIL / 0 SKIP**, exit code 0: 150 wizard, 41 Mis turnos y 5 bloqueo-form. El primer intento fue bloqueado antes de ejecutar casos por `spawn EPERM`; el mismo comando pasó tras autorizar sus subprocesos, sin cambios de código o tests.
+- `npm run build`: **PASS, 95 módulos**, Vite 7.3.1, 5.05 s, exit code 0. Aviso informativo de Browserslist sobre datos antiguos; sin actualización de dependencias.
+- Lint y Pint `--test`: **PASS en los 54 archivos PHP del alcance UC-06**; `git diff --check`: **PASS**. No constituye Pint global sobre deuda ajena. Integridad de 683 archivos versionados de código, pruebas, configuración y dependencias conservada, sin cambios productivos ni de tests durante la certificación.
+- Exclusiones explícitas de la ejecución actual: suites reales `tests/Integration/MySql` y `tests/Integration/Uc06MariaDb`, fuera del `phpunit.xml` ordinario. Se conserva MariaDB 6.13 **27 tests / 609 assertions PASS**, con sus validaciones independientes V1/V2-A, y UX manual de 6.14–6.15; la integración dirigida de 6.16 (**45/617 PASS**) es antecedente, no una cantidad a sumar a la regresión global.
+- No se detectaron regresiones en el alcance ejecutado. **C-02 / DT-03 e integraciones externas permanecen pendientes**, según 6.16; SQLite no recertifica locking MariaDB ni acredita consumidores ausentes. El cierre documental definitivo se registra en el bloque de **6.18** siguiente, sin nuevas pruebas.
+
+### UC–06 — Cierre definitivo de 6.18 y del incremento
+
+- **6.18 COMPLETADO; UC–06 IMPLEMENTADO, VERIFICADO Y CERRADO mediante el commit que incorpora esta certificación.** Informe, matriz CA-01–CA-40 y resumen para revisión futura: `docs/implementacion/turnos-gestionar-mis-turnos-618-cierre.md`.
+- Alcance literal V1.0: **Elaborar informe de cierre, matriz de cumplimiento de los 40 criterios de aceptación, evidencias y estado final de Git.** Los subpasos 6.01–6.17 cuentan con su seguimiento, commits y certificaciones previas; esta fase es exclusivamente documental.
+- Baseline final reutilizado de 6.17: **2760 tests / 18474 assertions PHP PASS**, **196 JavaScript PASS**, build **PASS, 95 módulos**, lint/Pint acotado **54 archivos PASS** y aislamiento SQLite `:memory:` verificado. No se repiten estas ejecuciones.
+- Concurrencia real reutilizada de 6.13: MariaDB **27 tests / 609 assertions PASS**, 25 esperas, 8 carreras y 26 límites; V1 **2/49** y V2-A **1/21 PASS** son validaciones separadas. UX funcional/visual de 6.14–6.15 e integración de 6.16 **45/617 PASS** conservan su evidencia y límites propios, sin sumar resultados como una única ejecución.
+- La matriz clasifica los **40 criterios** sin declarar un 40/40 PASS: **30** con pruebas localizadas; **CA-14** con revisión estática sin ensayo específico localizado del fallo de carga inicial; **CA-17** con revisión del límite administrativo sin flujo clínico UC-08 real; **CA-16 y CA-26** condicionados parcialmente por C-02 / DT-03; y **seis criterios de integración** pendientes de sus componentes externos, con los contratos de salida disponibles verificados.
+- No se identificó una contradicción material que impida cerrar el alcance implementado. Persisten las dependencias de planes/sesiones reales, UC-08, reprogramación profesional completa, resolvedor de enlaces, recordatorios/Agenda Diaria Automática, procesamiento de intenciones, candidatos y ofertas. Un enum de canal o una intención persistida no son consumidores operativos; DX-01–DX-07 no se resuelven implícitamente.
+- Los 683 archivos de código, pruebas, configuración y manifiestos conservan la huella certificada en 6.17. Las menciones a subpasos siguientes pendientes en certificaciones anteriores se conservan como estados históricos al emitir cada documento; el estado vigente es este cierre, sin reescribir sus evidencias.
+- No hay siguiente incremento iniciado. La integración futura requiere revisión y autorización independientes, comprobación del destino y de migraciones aplicables, conservación de las fuentes locales congeladas y decisión humana sobre commit/PR/merge/despliegue. Este cierre no ejecuta ni autoriza automáticamente esas operaciones o la limpieza de sesiones y bases.
+
+### Obligaciones del incremento UC–06
+
+1. Mantener congeladas D-01–D-18, DT-01–DT-12 y UX-01–UX-05; ante una incompatibilidad no prevista, detenerse e informar antes de cambiar decisiones.
+2. Preservar la infraestructura de UC–07 y Agenda, aplicando únicamente las armonizaciones planificadas y autorizadas.
+3. Respetar los seis estados canónicos: Pendiente, Confirmado, En atención, Atendido, Ausente y Cancelado; su ocupación de agenda se rige por D-02 y DT-01 de UC–06, con armonización prevista en 6.04.
+4. Mantener las restricciones temporales de confirmación y cancelación establecidas en D-03, D-04 y D-06, con revalidación autoritativa y `RelojAplicacion`.
+5. Respetar autorización, privacidad documental, transacciones, concurrencia, idempotencia y auditoría conforme a D/DT y los patrones existentes.
+6. No implementar módulos externos completos; respetar los contratos C-01–C-14 y las decisiones externas DX-01–DX-07 de la matriz, sin inventar datos clínicos ausentes.
+7. Trabajar únicamente en el subpaso expresamente autorizado y detenerse al finalizarlo, sin adelantar los siguientes.
+8. Mantener `docs/archivo/` sin inspección ni modificación, y proteger las fuentes congeladas.
+9. Conservar las reglas transversales de arquitectura, Laravel, seguridad, auditoría, pruebas, archivos protegidos y Git de este repositorio.
+
+## Antecedente cerrado — UC–07 Solicitar turno V2
 
 Último incremento implementado, certificado y cerrado:
 
 **UC–07 Solicitar turno V2 — CERRADO**
 
-Rama esperada:
+Rama histórica de UC–07:
 
 `feature/turnos-solicitar-turno`
 
-Commit base oficial del incremento:
+Commit base oficial histórico de UC–07:
 
 `9d9b1510402e64c310f02ec1014b24333c13ed0c`
 
@@ -43,7 +312,7 @@ Base documental previa al Paso 7:
 
 `808794f7fc0e69efba70c9c9fc3dc702b7c50a1a`
 
-Estado actual del incremento:
+Estado de cierre de UC–07:
 
 - Implementación V1, subpasos 7.01–7.28: **EJECUTADOS Y CERTIFICADOS COMO BASELINE V1**. No son trabajo pendiente ni deben reejecutarse automáticamente.
 - UC–07 funcional V2: **APROBADO Y CONGELADO**.
@@ -57,7 +326,7 @@ Estado actual del incremento:
 - Recertificación V2-P1–V2-P6: **PASS**.
 - Cierre definitivo V2: **COMPLETO**, documentado en 7.52.
 
-Documento autoritativo operativo:
+Planificación ejecutada de UC–07, conservada como antecedente:
 
 `docs/implementacion/turnos-solicitar-turno-planificacion.md`
 
@@ -65,9 +334,9 @@ Las fuentes específicas permanecen en `docs/_codex_sources/turnos/`.
 
 Planificación ejecutada: **Parte II V2 7.29–7.52 COMPLETADA**, con V2-P1–V2-P6 PASS. La Parte I 7.01–7.28 permanece exclusivamente como antecedente histórico de la implementación existente.
 
-Último subpaso completado: **7.52 — Cierre documental definitivo de UC–07 V2**.
+Último subpaso de UC–07 completado: **7.52 — Cierre documental definitivo de UC–07 V2**.
 
-No quedan subpasos V2 por ejecutar. No existe un nuevo incremento ni un siguiente caso de uso autorizado.
+No quedan subpasos V2 por ejecutar. UC–06, incremento posterior a UC–07, también queda cerrado conforme al bloque inicial de este archivo. No hay un nuevo incremento iniciado ni autorización implícita para iniciar otro trabajo.
 
 La ejecución se realizó mediante autorizaciones y prompts independientes. El cierre no autoriza reejecutar subpasos, limpiar fixtures ni iniciar otro trabajo. Toda intervención posterior requiere alcance y autorización explícitos del usuario.
 
@@ -79,6 +348,7 @@ La ejecución se realizó mediante autorizaciones y prompts independientes. El c
 - Entorno global: `APP_ENV=testing`, SQLite `:memory:`, PDO sqlite, `config_cached=false`; sin utilizar la base de desarrollo.
 - JavaScript del wizard: **150 PASS / 0 FAIL / 0 SKIP**, 455,409 ms, exit code 0; ambos `node --check` PASS.
 - `npm run build`: **PASS**, 94 módulos, 3,55 s, exit code 0; aviso informativo de Browserslist, sin actualizar dependencias.
+- MariaDB/InnoDB histórica, 7.49: **30 tests / 1219 assertions PASS**, respaldados por la sección 8.1 de `docs/implementacion/turnos-solicitar-turno-cierre.md`; no constituyen una nueva certificación de UC–06.
 - `git diff --check`: limpio al certificar 7.51. Pint de la microcorrección pasó antes del commit; sin cambios PHP durante la reejecución, no se repitió Pint ni `php -l`.
 - Documento de cierre: `docs/implementacion/turnos-solicitar-turno-cierre.md`; preparado en 7.52 como cierre definitivo documental del incremento UC–07 V2.
 
@@ -99,7 +369,7 @@ Pint:
 - Para UC–07, exigir Pint PASS sobre los archivos modificados por el incremento cuando corresponda y mantener `git diff --check` limpio.
 - No mezclar reformateos globales de módulos ajenos con cambios funcionales de UC–07.
 
-El baseline previo a UC–07 y la certificación V1 (incluidas P1–P7) son históricos. El baseline vigente es el definitivo V2 indicado arriba, con V2-P1–V2-P6 PASS y regresión global reejecutada en 7.51. Ninguno de estos resultados implica un PASS de Pint global sobre deuda histórica ajena al incremento.
+El baseline previo a UC–07 y la certificación V1 (incluidas P1–P7) son históricos. El baseline de cierre de UC–07 es el definitivo V2 indicado arriba, con V2-P1–V2-P6 PASS y regresión global reejecutada en 7.51. El baseline inicial de UC–06 quedó certificado en 6.03 y se registra en el bloque inicial de este archivo. Ninguno de estos resultados implica un PASS de Pint global sobre deuda histórica ajena al incremento.
 
 El documento `docs/implementacion/turnos-solicitar-turno-cierre.md` contiene el cierre definitivo V2 y conserva la evidencia V1 como anexo histórico. Su preparación documental no autoriza staging, commit, push ni limpieza de datos; el usuario controla la revisión y el versionado final.
 
@@ -109,7 +379,7 @@ No modificar, agregar, eliminar, inspeccionar ni limpiar `docs/archivo/` salvo i
 
 ## Preflight técnico certificado para UC–07
 
-Estado del entorno verificado antes de comenzar el incremento:
+Estado histórico del entorno verificado antes de comenzar UC–07:
 
 - MariaDB: `10.4.32-MariaDB`.
 - Driver Laravel: `mysql`.
@@ -135,13 +405,13 @@ Las fuentes locales de apoyo para Turnos están en:
 
 `docs/_codex_sources/turnos/`
 
-Antes de trabajar en el incremento, leer primero:
+Para consultar el antecedente documental de UC–07, leer primero:
 
 `docs/_codex_sources/turnos/README_Codex_sources.md`
 
 No inventar nombres de archivos dentro de esa carpeta. Utilizar el README y el contenido real disponible para localizar las fuentes pertinentes a UC–07.
 
-Jerarquía de decisión para este incremento:
+Jerarquía de decisión de UC–07, conservada como antecedente del incremento cerrado:
 
 1. Diccionario de Datos vigente: persistencia estructural congelada.
 2. Fuente funcional UC–07 V2: `docs/_codex_sources/turnos/UC-07_Solicitar_turno.txt`.
@@ -473,7 +743,7 @@ Atomicidad:
 
 ### DT-07 — Orquestación, seguridad, Mis turnos y auditoría
 
-Rutas objetivo V2 (su adaptación requiere el subpaso autorizado):
+Rutas implementadas en UC–07 V2 (antecedente cerrado):
 
 - `GET /turnos/mis-turnos` → `turnos.mis-turnos.index`.
 - `GET /turnos/solicitar` → `turnos.solicitar.create`.
@@ -491,7 +761,7 @@ Middleware para UC–07 del paciente:
 
 La descarga documental debe usar autenticación, perfil completo y una Policy específica del documento, no una URL pública.
 
-`Mis turnos` mínimo:
+`Mis turnos` mínimo certificado al cierre de UC–07, a evolucionar únicamente mediante los subpasos autorizados de UC–06:
 
 - obtener siempre al paciente desde el usuario autenticado;
 - no aceptar `paciente_id` arbitrario;
@@ -500,7 +770,7 @@ La descarga documental debe usar autenticación, perfil completo y una Policy es
 - usar paginación cuando corresponda;
 - no implementar en este incremento cancelación, reprogramación, confirmación de asistencia ni otras acciones de UC–06.
 
-Requests previstos:
+Requests implementados en UC–07:
 
 - `ConsultarDisponibilidadPrimeraConsultaRequest`.
 - `ConsultarProfesionalesDisponiblesPrimeraConsultaRequest`.
@@ -583,7 +853,7 @@ Antes de modificar:
 6. Informar cualquier discrepancia relevante antes de inventar una solución no prevista.
 7. Verificar `git branch --show-current`, `git rev-parse HEAD` y `git status --short` cuando se vaya a modificar el repositorio.
 
-La Parte II delta V2 7.29–7.52 está congelada en `docs/implementacion/turnos-solicitar-turno-planificacion.md`. Antes de modificar, leer el subpaso correspondiente y su prompt blindado independiente. No ejecutar un subpaso sin autorización específica ni avanzar automáticamente al siguiente. La Parte I V1 es histórica.
+Para UC–06, antes de modificar, leer las fuentes congeladas pertinentes, el subpaso de `docs/_codex_sources/turnos/uc06/UC06_PLANIFICACION_INCREMENTAL_V1.0.md` y su prompt blindado independiente. No ejecutar un subpaso sin autorización específica ni avanzar automáticamente al siguiente. La planificación de UC–07, incluidas la Parte I V1 y la Parte II V2 7.29–7.52, está ejecutada y cerrada; sólo aporta trazabilidad histórica.
 
 Después de modificar:
 
@@ -640,9 +910,9 @@ No crear:
 - Una segunda lógica de disponibilidad distinta entre “mostrar” y “confirmar”.
 - Abstracciones que mezclen reglas diferentes sólo porque las pantallas se parecen.
 
-## Contratos existentes de Agenda que UC–07 debe consumir
+## Contratos existentes de Agenda consumidos por UC–07 y preservados en UC–06
 
-Las reglas de Agenda ya implementadas son dependencia de UC–07 y no deben reescribirse desde cero.
+Las reglas de Agenda ya implementadas son infraestructura compartida y no deben reescribirse desde cero. Las armonizaciones de UC–06 se limitan a su planificación y subpasos autorizados.
 
 ### Configuraciones de agenda
 
@@ -883,16 +1153,16 @@ Estrategia:
 2. Corregir únicamente fallos causados por el subpaso actual.
 3. Ejecutar la regresión indicada por planificación/prompt.
 4. No avanzar con tests rojos causados por el cambio actual.
-5. Ejecutar `php artisan test` completo en las puertas de regresión definidas para UC–07.
+5. Ejecutar `php artisan test` completo en las puertas de regresión definidas por la planificación y el prompt autorizado de UC–06; las puertas de UC–07 ya ejecutadas son antecedentes.
 6. Ejecutar Pint sobre los archivos modificados o el alcance explícitamente indicado; no reformatear masivamente archivos ajenos para intentar producir un Pint global verde.
 7. Ejecutar `git diff --check` antes de cierres/checkpoints relevantes.
 8. Ejecutar `npm run build` cuando el cambio afecte frontend o en puertas de regresión definidas.
 
-Baseline de partida de UC–07:
+Baseline histórico de partida de UC–07, anterior a su cierre V2:
 
 `1376 passed (8842 assertions)`
 
-Build de partida:
+Build histórico de partida de UC–07:
 
 `npm run build`: PASS.
 
@@ -900,7 +1170,7 @@ Limitación de las pruebas SQLite:
 
 - PHPUnit usa SQLite `:memory:`.
 - Eso no certifica locking real de MariaDB.
-- Las carreras de DT-05/DT-06 fueron certificadas para V1 y deben recertificarse contra MariaDB/InnoDB en 7.49 para V2, con autorización específica de las operaciones reales requeridas.
+- Las carreras de DT-05/DT-06 de UC–07 fueron certificadas para V1 y recertificadas contra MariaDB/InnoDB en 7.49 para V2. Para UC–06, el baseline y las nuevas verificaciones corresponden a 6.03 y a los subpasos autorizados de su planificación; no se hereda un PASS de concurrencia nuevo.
 
 No modificar tests para “hacerlos pasar” si eso debilita o cambia una regla congelada.
 
@@ -912,7 +1182,7 @@ Cuando un test deba actualizarse por un cambio funcional planificado, mantener o
 - SweetAlert2 ya está disponible globalmente.
 - No agregar imports/CDN duplicados.
 - Mantener desktop y mobile conforme a las decisiones UX aprobadas y patrones visuales reales de KinesioSoft.
-- Los prototipos visuales nunca prevalecen sobre D-01…D-16, DT-01…DT-07, Diccionario, UC o Modelo Relacional.
+- Los prototipos visuales nunca prevalecen sobre las fuentes funcionales y técnicas congeladas del caso de uso correspondiente, el Diccionario o el Modelo Relacional; para UC–06 rigen D-01–D-18 y DT-01–DT-12.
 - Las vistas no deben contener reglas críticas que sólo existan en frontend.
 - Toda regla crítica debe validarse también en backend.
 - Evitar JavaScript inline cuando el proyecto ya usa módulos reutilizables y el cambio justifique extraerlos.
@@ -987,7 +1257,7 @@ No ejecutar comandos destructivos o de limpieza para resolver un estado Git ines
 
 No eliminar archivos no trackeados cuya procedencia no haya sido autorizada.
 
-## Alcance del incremento Turnos actual
+## Alcance histórico del incremento cerrado UC–07
 
 El incremento cerrado corresponde exclusivamente a:
 
@@ -1024,7 +1294,7 @@ No implementar por anticipado:
 
 Puede diseñarse una responsabilidad reutilizable cuando sea estrictamente necesaria para UC–07 y esté respaldada por el diseño congelado, pero no implementar flujos futuros por anticipado.
 
-## Prototipos y diseño UX
+## Prototipos y diseño UX de UC–07 — Antecedente cerrado
 
 UX-01…UX-03 y Consolidación UX V2.0 están aprobadas y congeladas. Stitch V2 está aprobado y congelado: 6 capturas desktop + 8 excepciones = 14, sin carpeta mobile canónica; responsive sigue siendo obligatorio. Contrato visual activo: `docs/_codex_sources/turnos/prototipo_stitch_uc07/README.md`.
 
