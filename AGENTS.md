@@ -23,17 +23,180 @@ Stack actual:
 - PHPUnit para pruebas automatizadas.
 - Spatie Permission para roles/permisos.
 
-## Estado del último incremento — UC–06 Gestionar Mis turnos
+## Incremento activo — Agenda Diaria Automática
 
-**UC–06: IMPLEMENTADO, VERIFICADO Y CERRADO mediante el commit que incorpora la certificación de 6.18**, hasta su alcance implementado y certificado, con dependencias externas y límites de evidencia expresamente identificados.
+El incremento activo comprende exclusivamente:
 
-**No hay un nuevo incremento iniciado ni autorizado.** Agenda Diaria Automática y los demás procesos externos requieren alcance, preparación y autorización independientes; no se inician por este cierre.
+- **UC–05 — Consultar agenda de atención.**
+- **UC–27 — Notificar próximos turnos automáticamente.**
+- **UC–28 — Resolver asistencia de turno vía enlace.**
+- **UC–29 — Generar agenda diaria automáticamente.**
 
 Rama esperada:
 
-`feature/turnos-gestionar-mis-turnos`
+`feature/turnos-agenda-diaria-automatica`
 
 Commit base del incremento:
+
+`ddcbdb9acfdf0ef87b3220179ecdcfe2dd249082` — `docs: cerrar incremento UC-06 gestionar mis turnos`.
+
+### Estado y alcance operativo
+
+- **Etapas 1 a 5: APROBADAS Y CERRADAS.**
+- **Etapa 6: CIERRE TÉCNICO LOCAL CONSOLIDADO CON RESERVAS**, pendiente de revisión y versionado; no equivale al cierre formal de la Etapa 7 ni al cumplimiento integral de los 114 criterios.
+- **6.01: COMPLETADO** — preparación y verificación inicial.
+- **6.02: COMPLETADO** — integridad y trazabilidad de las fuentes locales verificadas.
+- **6.03: COMPLETADO** — rama independiente creada sobre el commit base indicado.
+- **6.04: COMPLETADO** — instrucciones operativas actualizadas; sin pruebas ni cambios funcionales.
+- **6.05: COMPLETADO Y CERTIFICADO** — baseline ordinario actual de PHP/SQLite, JavaScript y build; MariaDB pendiente de certificación independiente.
+- **6.06: COMPLETADO — checkpoint documental preparado y versionado mediante el commit de cierre de este subpaso.**
+- **6.07: COMPLETADO Y VERIFICADO** — consulta interna compartida de turnos por profesional y jornada.
+- **6.08: COMPLETADO Y VERIFICADO** — consulta por período y representación administrativa mínima, sin escrituras.
+- **6.09: COMPLETADO Y VERIFICADO** — frontera de autorización profesional, separada de la lectura interna de UC–29.
+- **6.10: COMPLETADO Y VERIFICADO** — ruta, controlador y validación de consulta HTTP profesional de UC–05.
+- **6.11: COMPLETADO Y VERIFICADO** — agenda diaria y navegación entre fechas con datos administrativos autorizados.
+- **6.12: COMPLETADO Y VERIFICADO** — búsqueda por paciente, filtros combinables, períodos y paginación de resultados.
+- **6.13: IMPLEMENTACIÓN Y VERIFICACIONES COMPLETADAS** — detalle administrativo autorizado, sin acceso clínico ni escrituras funcionales.
+- **6.14: IMPLEMENTACIÓN Y VERIFICACIONES COMPLETADAS** — impresión y PDF auténtico de resultados autorizados, con contexto y momento de emisión.
+- **6.15: IMPLEMENTACIÓN Y VERIFICACIONES COMPLETADAS** — refinamiento UX y accesibilidad automatizada; revisión visual manual pendiente.
+- **6.16: IMPLEMENTACIÓN Y VERIFICACIONES COMPLETADAS** — regresión funcional y de seguridad conjunta, con ensayos locales de rendimiento y volumen y sus reservas explícitas.
+- **6.17: COMPLETADO Y VERIFICADO EN EL ENTORNO LOCAL** — preparación interna de jornada, con lectura y elegibilidad canónicas e independencia de sesión HTTP.
+- **6.18: COMPLETADO Y VERIFICADO EN EL ENTORNO LOCAL** — persistencia de ejecuciones y resultados profesionales, integridad y trazabilidad administrativa.
+- **6.19: COMPLETADO Y VERIFICADO EN EL ENTORNO LOCAL** — comando interno y Scheduler diario a las 7:00 según `app.timezone`; activación operativa pendiente.
+- **6.20: COMPLETADO Y VERIFICADO EN EL ENTORNO LOCAL** — identidad lógica de jornada, repetición idempotente, recuperación parcial y reclamo renovable con validación de titularidad; concurrencia real MariaDB pendiente.
+- **6.21: COMPLETADO Y VERIFICADO EN EL ENTORNO LOCAL** — regresión conjunta y ensayos de rendimiento de UC–29, con matriz de criterios y reservas documentadas.
+- **6.22: COMPLETADO Y VERIFICADO LOCALMENTE** — persistencia de enlaces seguros y revisión monotónica separada de los atributos de Turno, preservando UC–06.
+- **6.23: COMPLETADO Y VERIFICADO LOCALMENTE** — emisión criptográfica, idempotencia por turno/revisión y auditoría atómica, sin envío de correos.
+- **6.24: COMPLETADO Y VERIFICADO LOCALMENTE** — autenticidad, asociación, vigencia, revocación y permisos temporales del enlace, sin transiciones.
+- **6.25: COMPLETADO Y VERIFICADO LOCALMENTE** — acceso HTTPS GET/HEAD sin login general ni sesión, con datos mínimos y controles de privacidad, sin efectos funcionales.
+- **6.26: COMPLETADO Y VERIFICADO LOCALMENTE** — autorización GET → POST mediante cookies protegidas y resolución transaccional de asistencia con las Actions históricas de UC–06.
+- **6.27: COMPLETADO Y VERIFICADO LOCALMENTE** — decisiones expresas, resultados, rechazos y recuperación de errores sin exposición clínica ni credenciales en HTML.
+- **6.28: COMPLETADO Y VERIFICADO LOCALMENTE** — revisión de seguridad y correcciones de cookies no escalares, propósito de autorización y origen HTTPS canónico, con regresión focalizada.
+- **6.29: COMPLETADO Y VERIFICADO LOCALMENTE** — CA-28-33 recuperado y verificado, contraste de los 34 criterios e infraestructura mínima de entrega durable cifrada; reservas MariaDB e integraciones externas documentadas.
+- **6.30: COMPLETADO Y VERIFICADO LOCALMENTE** — identidad durable por turno/revisión, persistencia separada de intentos, estados/resultados técnicos, idempotencia y auditoría atómica.
+- **6.31: COMPLETADO Y VERIFICADO LOCALMENTE** — elegibilidad de Primera consulta/Seguimiento Pendiente/Confirmado, umbral de 24 horas, futuro estricto, correo vigente y recuperación de pendientes sin modificar turnos.
+- **6.32: COMPLETADO Y VERIFICADO LOCALMENTE** — comando y Scheduler configurable de cinco minutos, zona local, franja opcional, controles de solapamiento y coordinación de preparación durable independiente de UC–29.
+- **6.33: COMPLETADO Y VERIFICADO LOCALMENTE** — contenido administrativo y Mailable/Blade transitorios con acciones vigentes, referencias de sobres cifrados y controles de privacidad; sin transporte.
+- **6.34: IMPLEMENTADO Y VERIFICADO LOCALMENTE** — Job persistente con referencias técnicas y transporte SMTP local; recuperación del sobre cifrado y revalidación inmediatamente anterior al despacho.
+- **6.35: IMPLEMENTADO Y VERIFICADO LOCALMENTE** — reintentos de 5/10/20 minutos, máximo tres dentro de una hora desde el primer fallo recuperable; deduplicación, reclamos y tratamiento conservador de resultados inciertos.
+- **6.36: COMPLETADO CON RESERVAS** — certificación funcional y de seguridad local, SMTP real hacia Mailpit y mediciones sintéticas; criterios pendientes y coste de consultas documentados.
+- **6.37: CERRADO LOCALMENTE CON RESERVAS** — EI-01–EI-10; última corrida SQLite completa: **12 pruebas / 218 aserciones PASS, salida 0**, 15/11/2026. Dependencias externas explícitas.
+- **6.38: CERRADO EN EL ALCANCE FUNCIONAL LOCAL ENSAYADO** — regresión pertinente previa **881/7013**, complementada por la regresión global de Etapa 7 indicada debajo. El formato pendiente de tres PHP del arnés se corrigió exclusivamente con Pint, sin cambio funcional según revisión y comparación de tokens; Pint, sintaxis y guardas **139/191** pasan, salidas 0. No se repitió MariaDB por cambios de formato.
+- **6.39: COMPLETADO EN EL ALCANCE LOCAL ENSAYADO** — MariaDB **10.11.19**, instancia descartable **127.0.0.1:3308**, detenida; suite completa **25/321 PASS** y refuerzo posterior exclusivo de EI-08 **2/40 PASS**, ambas salidas 0. El worker final sólo añade observación opcional de EI-08; no se suman corridas ni se atribuye la completa a su versión posterior.
+- **6.40: CIERRE TÉCNICO LOCAL CONSOLIDADO, PROVISIONAL** — registro vigente en `docs/agenda-diaria-automatica/6.40-cierre-provisional.md`. Modal UC-05 blanco comprobado por el usuario en escritorio y pantalla angosta; UC-27 con dos disparos reales locales sin duplicado, UC-28 con decisiones HTTPS verificadas y UC-29 con reloj de proceso y disparo temporal aislado. Observación operativa a las 07:00 reales y consumidor de cupos siguen pendientes, además de las reservas por criterio y calidad allí detalladas.
+- **Etapa 7 — VERIFICACIONES GLOBALES Y TRAZABILIDAD REGISTRADAS, CIERRE FORMAL PENDIENTE** — antecedente global **3504/23754**, 0 errores/fallos, 1 omitida SMTP opt-in, salida 0; JavaScript **215 PASS** y build **96 módulos PASS**, salidas 0. Tras la decisión del usuario, **CA-27-26 verificado localmente**: avisos internos de fallos terminales para administradores activos, derivados de auditoría durable y sin escrituras nuevas en el despacho. Regresión afectada posterior **337/3132 PASS**, 0 errores/fallos/omisiones, salida 0; incluye avisos **10/96**. No es una segunda global del código ampliado. Matriz **114 CA / 18 DEP / 10 EI**: **99 CA locales, 8 con reserva y 7 con dependencia externa**, sin declarar 114/114. Consumidor de cupos corresponde a **Asignación automática de turnos**; falta aceptación/resolución expresa de las reservas y revisión/versionado autorizados.
+
+**Bloque B (6.07–6.09): CHECKPOINT CERTIFICADO** para los contratos internos de lectura y autorización implementados. Regresión conjunta focalizada: **102 tests / 534 assertions PASS**, con SQLite `:memory:`; sintaxis y Pint `--test` de los cuatro PHP satisfactorios. Certificación: `docs/implementacion/turnos-agenda-diaria-607-609-bloque-b.md`. No constituye implementación completa de UC–05/UC–29 ni certificación MariaDB.
+
+**Checkpoint UC–05 (6.10–6.12): DOCUMENTADO Y VERSIONADO mediante su commit de cierre.** Certificación: `docs/implementacion/turnos-agenda-diaria-610-612-uc05.md`. Se reutiliza la ejecución definitiva de 6.12: **70 tests / 618 assertions PASS**, exit code 0, del archivo HTTP completo, incluida la ruta de UC–05. En este checkpoint no se repiten PHPUnit, JavaScript, build, MariaDB ni regresión global. La paginación actual se realiza en memoria; la verificación de rendimiento y volumen conforme a los requisitos aprobados queda pendiente para **6.16**, sin optimizaciones preventivas. No constituye cierre completo de UC–05.
+
+**UC–05: BLOQUE IMPLEMENTADO Y CERTIFICADO EN LAS CONDICIONES LOCALES ENSAYADAS**, con dependencias y reservas documentadas. Checkpoint 6.13–6.16 registrado mediante su commit de cierre; certificado: `docs/implementacion/turnos-agenda-diaria-613-616-uc05.md`. Regresión definitiva: **181 tests / 1785 assertions PASS, exit 0**. CA-05-09/23/24 conservan dependencias no resueltas; CA-05-30–32 se contrastaron sólo en el ensayo SQLite preparado. Paginación y exportación permanecen en memoria; el PDF procesa tablas por bloques sin recortar resultados. Revisión visual manual, carga fría, MariaDB, producción y suite global no certificados por este bloque. Las menciones pendientes de los checkpoints anteriores describen su estado de emisión; no sustituyen estas reservas ni sus evidencias históricas.
+
+**UC–29: IMPLEMENTADO Y CERTIFICADO BAJO CONDICIONES LOCALES, CON RESERVAS DOCUMENTADAS.** Checkpoint conjunto 6.17–6.21 registrado mediante su commit de cierre; certificado: `docs/implementacion/turnos-agenda-diaria-617-621-uc29.md`. Regresión definitiva: **98 tests / 770 assertions PASS, exit 0**, SQLite `:memory:`, 19,253 segundos. La cota de 60 segundos por profesional se verificó sólo en los ensayos sintéticos locales de 30/150/600 turnos totales. El reclamo técnico renovable de 300 segundos no redefine esa cota. Activación operativa del Scheduler, concurrencia real MariaDB, producción, carga fría, equipos y flujos clínicos externos, integración y certificación posteriores permanecen pendientes en sus alcances respectivos. UC–05 conserva la consulta de programación vigente, independiente del resultado automático; no se certifica un cumplimiento sin reservas de los 19 criterios.
+
+**Checkpoint parcial UC–28 (6.22–6.25): REGISTRADO mediante el commit que incorpora su certificado**, `docs/implementacion/turnos-agenda-diaria-622-625-uc28.md`. Se reutiliza la regresión definitiva de **258 tests / 2032 assertions PASS, exit 0**, SQLite `:memory:`, sin repetir pruebas durante ese checkpoint documental. Su conjunto difiere del antecedente de 265 tests y no recertifica globalmente UC–07. Código y pruebas históricos de UC–06 intactos. MariaDB real, ejecución de triggers y concurrencia, revisión visual manual, logs HTTP/proxy e integración de entrega/reintentos con UC–27 continúan pendientes. La declaración de UC–28 incompleto y los contratos pendientes de ese certificado describen su estado de emisión anterior al cierre local siguiente.
+
+**UC–28: IMPLEMENTACIÓN CERRADA EN ALCANCE LOCAL, CON RESERVAS.** Los subpasos **6.26–6.29** están completados y verificados localmente; certificado: `docs/implementacion/turnos-agenda-diaria-626-629-uc28.md`. Regresión definitiva reutilizada: **340 tests / 2843 assertions PASS, exit 0**, SQLite `:memory:`, sin PDO MySQL. Las diecinueve huellas de implementación y pruebas coinciden con el código certificado, sin modificaciones funcionales ni repetición de PHPUnit durante este checkpoint. CA-28-33 verificado localmente; CA-28-23 y CA-28-32 conservan dependencias externas. MariaDB real, triggers, concurrencia, logs operativos, gestión de claves, revisión visual y producción permanecen pendientes de certificación. No se declara cumplimiento integral sin reservas de los 34 criterios ni implementación de correo, Jobs o reintentos de UC–27.
+
+**Decisión transversal UC–28 / UC–27: APROBADA Y CONGELADA el 06/11/2026.** Documento íntegro R1–R10: `docs/implementacion/turnos-agenda-diaria-decision-transversal-uc28-uc27-sobre-cifrado.md`. Complementa AT-10 y los contratos GA pertinentes sin sustituir decisiones funcionales ni modificar las ocho fuentes originales. El enlace conserva exclusivamente el hash; el material recuperable de entrega sólo puede persistirse cifrado y autenticado en un sobre separado. Emisión, sobre y auditoría son atómicos; la repetición no crea otro enlace. Los futuros Jobs transportarán sólo referencias técnicas, revalidarán antes del despacho y respetarán vigencia, eliminación, idempotencia y resultados inciertos. Las Actions históricas de UC–06 permanecen intactas.
+
+**Contrato GET → POST verificado localmente:** la credencial original se excluye del HTML; cookies cifradas y autenticadas de propósito y vigencia limitados autorizan el POST sin login general, con CSRF y controles de origen. La decisión revalida programación, revisión, revocación, actor, estado y plazo dentro de la transacción compartida. La recuperación de respuesta perdida consulta el resultado registrado sin rehabilitar autorizaciones modificatorias ni ejecutar otra Action.
+
+**Checkpoint parcial UC–27 (6.30–6.33): COMPLETADO Y VERIFICADO LOCALMENTE**, registrado mediante el commit que incorpora `docs/implementacion/turnos-agenda-diaria-630-633-uc27.md`. Regresión definitiva reutilizada: **228 tests / 1457 assertions PASS, exit 0**, SQLite `:memory:`, sin PDO MySQL y con NullHandler. Las diecinueve huellas coincidían con el código certificado; aquel checkpoint sólo modificó documentación y no repitió PHPUnit. El antecedente 6.30–6.31 de **266 tests / 1821 assertions PASS** corresponde a otro conjunto y no se suma al definitivo. Al emitir ese certificado, UC–27 estaba incompleto y transporte, Jobs, SMTP, reintentos operativos y Mailpit seguían pendientes; MariaDB, concurrencia, rendimiento, caché compartida, activación operativa y entrega real no estaban certificados. Se conserva esa evidencia histórica; el cierre local siguiente registra el estado vigente y sus reservas.
+
+**UC–27: IMPLEMENTADO EN SU ALCANCE PRINCIPAL Y VERIFICADO LOCALMENTE, SIN CUMPLIMIENTO INTEGRAL DE TODOS LOS CRITERIOS.** Checkpoint 6.34–6.36: `docs/implementacion/turnos-agenda-diaria-634-636-uc27.md`. Regresión definitiva reutilizada: **277 tests / 1832 assertions PASS, exit 0**; ensayo separado de SMTP real y rendimiento: **3 tests / 62 assertions PASS, exit 0**, sin sumar conjuntos. **Mailpit SMTP real PASS**, v1.33.0, loopback SMTP 1025/API 8025: aceptación y captura de un mensaje sintético, con repetición del Job sin segundo correo; entrega al buzón y lectura del paciente no verificadas. Las catorce huellas de código/pruebas coinciden con la ejecución satisfactoria; este checkpoint sólo modifica documentación y no repite pruebas ni envíos. **CA-27-13 pendiente** del vínculo efectivo con equipos; **CA-27-26 parcial**, con registro de fallos pero sin alerta efectiva al personal. Las mediciones de 30/150 turnos detectaron **N+1/relecturas**, incluidas 5340 consultas de despacho simulado para 150 turnos; su evaluación y corrección requieren alcance aprobado y no se certifica rendimiento productivo. MariaDB real, triggers, concurrencia, caché compartida, activación operativa, revisión visual, carga fría, gestión operativa de claves/logs y producción permanecen pendientes. La decisión transversal R1–R10 sigue siendo obligatoria; las Actions históricas se conservan.
+
+**Coherencia temporal del checkpoint:** UC–27 conserva el cron predeterminado de cinco minutos y una franja opcional sin exclusión adicional por defecto. UC–29 mantiene su evento independiente a las 7:00 locales, con zona `app.timezone`. El inicio estrictamente futuro, el umbral de 24 horas y el límite inclusivo de doce horas se mantienen separados de esa programación operativa. El correo reutiliza los predicados compartidos; no sustituye la autorización de las Actions de UC–06.
+
+**Último subpaso consolidado: 6.40, cierre técnico local provisional con reservas y revisión pendiente.** Los checkpoints anteriores conservan su alcance histórico; el registro de 6.40 actualiza sus pendientes resueltos sin recertificar producción.
+
+**Siguiente instancia: revisión de la evidencia de Etapa 7 y resolución/aceptación expresa de sus reservas.** CA-27-26 quedó cubierto en el canal interno elegido por el usuario; la inspección visual real del nuevo acceso no se atribuye a sus pruebas HTTP. UXP-16 exige resolver contratos pendientes para un cierre integral o aprobar expresamente el alcance con reservas, además de revisar y conservar lo aprobado mediante commits identificables. No se dispensan ni implementan por inferencia las dependencias de otros incrementos. R1–R10 sigue vigente; no se certifica entrega externa ni exactamente una vez.
+
+**Modalidad acelerada experimental aplicada satisfactoriamente a UC–29:** primera ejecución **6.17–6.18**; segunda ejecución **6.19–6.21**, con las reservas de certificación indicadas. **Prioridad vigente: conservar cuota semanal de Codex.** Esta modalidad no modifica los contratos congelados ni reduce las verificaciones de seguridad necesarias.
+
+Esta verificación no autoriza automáticamente implementar dependencias externas, repetir ensayos operativos ni declarar el cierre formal. Cada ejecución requiere su solicitud y alcance específicos. Staging, commits, cambios de rama, operaciones sobre remotos y operaciones destructivas no quedan autorizados por este seguimiento.
+
+### Fuentes autoritativas de Agenda Diaria Automática V1.0
+
+Ubicación local:
+
+`docs/_codex_sources/turnos/agenda_diaria_automatica/`
+
+Los tres originales DOCX son:
+
+- `Planificacion Agenda Diaria Automatica(1).docx` — compendio de decisiones aprobadas de las Etapas 1 a 5.
+- `KinesioSoft_Etapa3_302_GrupoA_UC27_UC28_APROBADO_V1.0.docx` — especificaciones extendidas de UC–27 y UC–28.
+- `KinesioSoft_GrupoB_UC29_UC05_Especificaciones_Extendidas_V1.0_Revision.docx` — especificaciones extendidas de UC–29 y UC–05, aprobadas en la conversación posterior de revisión.
+
+Completan el paquete los tres TXT homónimos, auxiliares para búsqueda y análisis, `SHA256_6_02.txt` y `LEEME_6_02.txt`. Los DOCX prevalecen como fuentes originales frente a diferencias de representación en los TXT.
+
+El compendio contiene las decisiones funcionales D-01 a D-13, la identificación 3.01, la matriz consolidada 3.03 y el cierre 3.04, junto con:
+
+- **114 criterios de aceptación:** UC–27: 29; UC–28: 34; UC–29: 19; UC–05: 32.
+- **18 dependencias funcionales** y **10 escenarios integrales**.
+- **AT-01 a AT-12:** arquitectura y contratos compartidos, Etapa 5.01.
+- **GA-01 a GA-13:** diseño técnico del Grupo A, Etapa 5.02.
+- **GB-01 a GB-12:** diseño técnico del Grupo B, Etapa 5.03.
+- **UXP-01 a UXP-16:** UX, pruebas y planificación incremental, Etapa 5.04. QA-01 a QA-04 corresponden respectivamente a UXP-09 a UXP-12; no son decisiones adicionales.
+
+Estas fuentes están **APROBADAS Y CONGELADAS**, disponibles localmente y excluidas de Git mediante `.git/info/exclude`. No modificar sus contenidos ni las exclusiones. No reconstruir criterios, decisiones o especificaciones desde resúmenes; ante dudas, consultar las fuentes completas.
+
+Las referencias provisionales UC–XX y la leyenda histórica de propuesta pendiente de 3.03 se interpretan conforme a la consolidación 3.01 y al cierre aprobado 3.04. No corregir retrospectivamente los originales. Las decisiones de UC–06, UC–07 y Configuración de Agenda conservan autoridad dentro de sus propios contratos; no sustituyen las fuentes del incremento activo. Los identificadores de decisiones se interpretan dentro del incremento al que pertenecen.
+
+### Contratos protegidos durante el nuevo incremento
+
+Son obligatorios los contratos completos de las fuentes aprobadas; las siguientes referencias operativas no los sustituyen:
+
+- **UC–06:** preservar los seis estados y transiciones canónicas; confirmar Pendiente estrictamente antes del inicio y cancelar Pendiente/Confirmado con al menos 12 horas corridas, incluido el límite exacto. Reutilizar `ConfirmarAsistenciaTurnoAction` y `CancelarTurnoAction`, con propiedad y autorización del paciente, `TransaccionTurnoService`, locks Kinesióloga → Paciente → Turno, revalidación temporal posterior a los locks con `RelojAplicacion`, idempotencia y auditoría atómica. Conservar el registro durable de intención de evaluación del cupo y su unicidad, sin atribuirle un consumidor externo implementado.
+- **UC–07:** preservar creación y programación de Primera consulta, disponibilidad y elegibilidad canónicas, idempotencia, reserva de agenda y persistencia de originales con protección documental. No duplicar ni reejecutar la reserva desde los procesos nuevos.
+- **Configuración de Agenda:** conservar vigencias, duración, franjas, bloqueos, políticas y operaciones profesionales existentes. Mantener separadas la configuración de disponibilidad y UC–05 Consultar agenda de atención; no recalcular turnos históricos según configuraciones posteriores.
+- **Agenda Diaria Automática:** preservar `Turno` y la programación consolidada como fuente autoritativa, separar las responsabilidades de los cuatro casos de uso y mantener autorización específica por canal. Reutilizar las operaciones existentes, conservar la independencia de UC–05 respecto del éxito de UC–29 y diferenciar las identidades de recordatorios, intentos y ejecuciones. Proteger los datos personales y clínicos y verificar sobre MariaDB real las garantías que dependan de concurrencia, conforme a AT/GA/GB/UXP.
+
+No incorporar por inferencia operaciones clínicas, reprogramación profesional, reservas de equipos ni procesamiento de candidatos u ofertas de otros procesos. Conservar sus dependencias y límites de evidencia explícitos. Las instrucciones históricas de los incrementos cerrados no obligan a trabajar en sus ramas ni habilitan reejecutar sus subpasos.
+
+### Aclaración complementaria de seguridad — APROBADA Y CONGELADA
+
+La aclaración de 6.04 complementa **AT-10, GA-07 y GA-08**: se autoriza exclusivamente incluir la credencial opaca necesaria dentro de la URL de acceso seguro enviada al paciente por correo electrónico.
+
+Esta excepción no autoriza:
+
+- Mostrar la credencial separadamente de la URL necesaria.
+- Almacenar el token original en texto plano.
+- Incorporar credenciales, firmas o secretos a logs, auditorías o mensajes de error.
+- Exponerlas mediante redirecciones, referencias externas o registros técnicos evitables.
+- Incluir datos clínicos innecesarios en el correo o en la página de resolución.
+
+El mecanismo deberá conservar autenticidad, alcance limitado, vigencia, revocación, verificación en servidor y protección frente a filtraciones accidentales. La inclusión de la credencial en la URL no sustituye las validaciones de propiedad, programación, estado y temporalidad de las Actions compartidas.
+
+Esta aclaración resuelve la observación de coherencia registrada en 6.02 y complementa las decisiones congeladas sin modificar sus demás contratos. No editar retrospectivamente el compendio aprobado.
+
+### Baseline ordinario actual y antecedentes
+
+**Baseline global de referencia — CERTIFICADO en 6.05 (ejecución previa):**
+
+- PHP: **2760 tests / 18474 assertions PASS**.
+- JavaScript: **196 PASS**.
+- Build: **PASS, 95 módulos**.
+
+Certificación detallada: `docs/implementacion/turnos-agenda-diaria-605-baseline.md`. PHP 8.2.12 / PHPUnit 11.5.55, Node.js 25.8.1 y Vite 7.3.1; ejecuciones satisfactorias con código de salida 0. Durante 6.05 se verificó el aislamiento efectivo de SQLite `:memory:`, sin PDO MySQL y con storage y vistas exclusivos, sin cambios funcionales.
+
+Se conserva esta certificación como referencia histórica vigente de partida. El checkpoint del bloque B ejecutó únicamente su regresión focalizada y no repitió el baseline global, JavaScript ni build; sus resultados no se suman a los de 6.05 ni los recertifican globalmente.
+
+**MariaDB: 6.39 certificado en su arnés local exclusivo, con reservas.** Evidencia y destino descartable en 6.40; instancia detenida y artefactos conservados. Esto no recertifica las suites históricas `phpunit.mysql.xml` ni `tests/Integration/Uc06MariaDb/phpunit.xml`, que no se ejecutaron en este cierre. Mantener diferenciadas las pruebas SQLite y las integraciones MariaDB; SQLite no certifica locking real. Las certificaciones históricas de UC–06 y UC–07 conservan su alcance y no autorizan reinicializaciones u operaciones destructivas.
+
+En 6.06 sólo se registra la evidencia existente: no repetir pruebas, builds, migraciones o seeders ni utilizar bases de datos. Los 134 temporales ignorados de 6.05 se conservan sin limpieza ni incorporación a Git; su ubicación y los límites de certificación constan en el documento citado. El checkpoint queda versionado mediante el commit de cierre de 6.06. Las referencias del certificado a preparación pendiente describen su estado de emisión previo al commit; el seguimiento operativo vigente es el indicado en este bloque.
+
+## Antecedente cerrado — UC–06 Gestionar Mis turnos
+
+**UC–06: IMPLEMENTADO, VERIFICADO Y CERRADO mediante el commit que incorpora la certificación de 6.18**, hasta su alcance implementado y certificado, con dependencias externas y límites de evidencia expresamente identificados.
+
+**Al cierre de UC–06 no había un nuevo incremento iniciado ni autorizado.** Agenda Diaria Automática y los demás procesos externos requieren alcance, preparación y autorización independientes; no se inician por ese cierre. El estado operativo vigente de Agenda Diaria Automática se registra en el bloque inicial de este archivo.
+
+Rama histórica de UC–06:
+
+`feature/turnos-gestionar-mis-turnos`
+
+Commit base histórico de UC–06:
 
 `6c9dcd63160ca60603547feab7eb6afe525ee653` — `docs: cerrar UC-07 Solicitar turno V2`.
 
@@ -278,7 +441,7 @@ Este es el baseline inicial certificado de UC–06. Los resultados de UC–07 co
 - La matriz clasifica los **40 criterios** sin declarar un 40/40 PASS: **30** con pruebas localizadas; **CA-14** con revisión estática sin ensayo específico localizado del fallo de carga inicial; **CA-17** con revisión del límite administrativo sin flujo clínico UC-08 real; **CA-16 y CA-26** condicionados parcialmente por C-02 / DT-03; y **seis criterios de integración** pendientes de sus componentes externos, con los contratos de salida disponibles verificados.
 - No se identificó una contradicción material que impida cerrar el alcance implementado. Persisten las dependencias de planes/sesiones reales, UC-08, reprogramación profesional completa, resolvedor de enlaces, recordatorios/Agenda Diaria Automática, procesamiento de intenciones, candidatos y ofertas. Un enum de canal o una intención persistida no son consumidores operativos; DX-01–DX-07 no se resuelven implícitamente.
 - Los 683 archivos de código, pruebas, configuración y manifiestos conservan la huella certificada en 6.17. Las menciones a subpasos siguientes pendientes en certificaciones anteriores se conservan como estados históricos al emitir cada documento; el estado vigente es este cierre, sin reescribir sus evidencias.
-- No hay siguiente incremento iniciado. La integración futura requiere revisión y autorización independientes, comprobación del destino y de migraciones aplicables, conservación de las fuentes locales congeladas y decisión humana sobre commit/PR/merge/despliegue. Este cierre no ejecuta ni autoriza automáticamente esas operaciones o la limpieza de sesiones y bases.
+- Al cierre de UC–06 no había siguiente incremento iniciado. La integración futura requiere revisión y autorización independientes, comprobación del destino y de migraciones aplicables, conservación de las fuentes locales congeladas y decisión humana sobre commit/PR/merge/despliegue. Este cierre no ejecuta ni autoriza automáticamente esas operaciones o la limpieza de sesiones y bases.
 
 ### Obligaciones del incremento UC–06
 
@@ -294,7 +457,7 @@ Este es el baseline inicial certificado de UC–06. Los resultados de UC–07 co
 
 ## Antecedente cerrado — UC–07 Solicitar turno V2
 
-Último incremento implementado, certificado y cerrado:
+Incremento histórico implementado, certificado y cerrado:
 
 **UC–07 Solicitar turno V2 — CERRADO**
 
@@ -336,7 +499,7 @@ Planificación ejecutada: **Parte II V2 7.29–7.52 COMPLETADA**, con V2-P1–V2
 
 Último subpaso de UC–07 completado: **7.52 — Cierre documental definitivo de UC–07 V2**.
 
-No quedan subpasos V2 por ejecutar. UC–06, incremento posterior a UC–07, también queda cerrado conforme al bloque inicial de este archivo. No hay un nuevo incremento iniciado ni autorización implícita para iniciar otro trabajo.
+No quedan subpasos V2 por ejecutar. UC–06, incremento posterior a UC–07, también queda cerrado conforme a su bloque histórico en este archivo. Esos cierres no autorizan implícitamente otros trabajos; el incremento activo y su alcance se identifican en el bloque inicial.
 
 La ejecución se realizó mediante autorizaciones y prompts independientes. El cierre no autoriza reejecutar subpasos, limpiar fixtures ni iniciar otro trabajo. Toda intervención posterior requiere alcance y autorización explícitos del usuario.
 
@@ -369,7 +532,7 @@ Pint:
 - Para UC–07, exigir Pint PASS sobre los archivos modificados por el incremento cuando corresponda y mantener `git diff --check` limpio.
 - No mezclar reformateos globales de módulos ajenos con cambios funcionales de UC–07.
 
-El baseline previo a UC–07 y la certificación V1 (incluidas P1–P7) son históricos. El baseline de cierre de UC–07 es el definitivo V2 indicado arriba, con V2-P1–V2-P6 PASS y regresión global reejecutada en 7.51. El baseline inicial de UC–06 quedó certificado en 6.03 y se registra en el bloque inicial de este archivo. Ninguno de estos resultados implica un PASS de Pint global sobre deuda histórica ajena al incremento.
+El baseline previo a UC–07 y la certificación V1 (incluidas P1–P7) son históricos. El baseline de cierre de UC–07 es el definitivo V2 indicado arriba, con V2-P1–V2-P6 PASS y regresión global reejecutada en 7.51. El baseline inicial de UC–06 quedó certificado en 6.03 y se registra en su bloque histórico de este archivo. Ninguno de estos resultados implica un PASS de Pint global sobre deuda histórica ajena al incremento.
 
 El documento `docs/implementacion/turnos-solicitar-turno-cierre.md` contiene el cierre definitivo V2 y conserva la evidencia V1 como anexo histórico. Su preparación documental no autoriza staging, commit, push ni limpieza de datos; el usuario controla la revisión y el versionado final.
 
@@ -853,6 +1016,8 @@ Antes de modificar:
 6. Informar cualquier discrepancia relevante antes de inventar una solución no prevista.
 7. Verificar `git branch --show-current`, `git rev-parse HEAD` y `git status --short` cuando se vaya a modificar el repositorio.
 
+Para Agenda Diaria Automática, consultar las fuentes y el estado del bloque inicial, junto con la solicitud específica del subpaso. Las referencias siguientes a UC–06 y UC–07 corresponden a incrementos cerrados y no habilitan reejecutarlos.
+
 Para UC–06, antes de modificar, leer las fuentes congeladas pertinentes, el subpaso de `docs/_codex_sources/turnos/uc06/UC06_PLANIFICACION_INCREMENTAL_V1.0.md` y su prompt blindado independiente. No ejecutar un subpaso sin autorización específica ni avanzar automáticamente al siguiente. La planificación de UC–07, incluidas la Parte I V1 y la Parte II V2 7.29–7.52, está ejecutada y cerrada; sólo aporta trazabilidad histórica.
 
 Después de modificar:
@@ -1153,7 +1318,7 @@ Estrategia:
 2. Corregir únicamente fallos causados por el subpaso actual.
 3. Ejecutar la regresión indicada por planificación/prompt.
 4. No avanzar con tests rojos causados por el cambio actual.
-5. Ejecutar `php artisan test` completo en las puertas de regresión definidas por la planificación y el prompt autorizado de UC–06; las puertas de UC–07 ya ejecutadas son antecedentes.
+5. Ejecutar `php artisan test` completo únicamente en las puertas de regresión definidas por la planificación y el prompt autorizado del incremento activo; las puertas ya ejecutadas de UC–06 y UC–07 son antecedentes históricos.
 6. Ejecutar Pint sobre los archivos modificados o el alcance explícitamente indicado; no reformatear masivamente archivos ajenos para intentar producir un Pint global verde.
 7. Ejecutar `git diff --check` antes de cierres/checkpoints relevantes.
 8. Ejecutar `npm run build` cuando el cambio afecte frontend o en puertas de regresión definidas.

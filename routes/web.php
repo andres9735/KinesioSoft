@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\AgendaAtencionController;
 use App\Http\Controllers\AgendaController;
+use App\Http\Controllers\AlertasRecordatorioController;
 use App\Http\Controllers\AnulacionBloqueoAgendaController;
 use App\Http\Controllers\AnulacionConfiguracionAgendaController;
 use App\Http\Controllers\AuditoriaController;
@@ -14,6 +16,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DescargarDocumentoClinicoController;
 use App\Http\Controllers\DiagnosticoClinicoController;
 use App\Http\Controllers\EjercicioDomiciliarioController;
+use App\Http\Controllers\EnlaceAsistenciaTurnoController;
 use App\Http\Controllers\EspecialidadKinesiologiaController;
 use App\Http\Controllers\GeografiaController;
 use App\Http\Controllers\HistorialConfiguracionAgendaController;
@@ -29,15 +32,49 @@ use App\Http\Controllers\TecnicaTerapeuticaController;
 use App\Http\Controllers\TipoEquipoTerapeuticoController;
 use App\Http\Controllers\TituloProfesionalController;
 use App\Http\Controllers\UserController;
+use App\Http\Middleware\ProtegerAccesoEnlaceAsistencia;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
+// Canal específico por credencial: sin sesión, cookies ni autorización del portal.
+Route::get('/turnos/asistencia', EnlaceAsistenciaTurnoController::class)
+    ->withoutMiddleware('web')
+    ->middleware(ProtegerAccesoEnlaceAsistencia::class)
+    ->name('turnos.asistencia.show');
+
+Route::post('/turnos/asistencia/decidir', [EnlaceAsistenciaTurnoController::class, 'decidir'])
+    ->withoutMiddleware('web')
+    ->middleware(ProtegerAccesoEnlaceAsistencia::class)
+    ->name('turnos.asistencia.decidir');
+
+Route::get('/turnos/asistencia/resultado', [EnlaceAsistenciaTurnoController::class, 'resultado'])
+    ->withoutMiddleware('web')
+    ->middleware(ProtegerAccesoEnlaceAsistencia::class)
+    ->name('turnos.asistencia.resultado');
+
 Route::get('/dashboard', DashboardController::class)
     ->middleware(['auth', 'perfil.completo', 'verified'])
     ->name('dashboard');
+
+Route::get('/turnos/agenda-atencion', [AgendaAtencionController::class, 'index'])
+    ->middleware(['auth', 'perfil.kinesiologo', 'verified', 'perfil.completo'])
+    ->name('turnos.agenda-atencion.index');
+
+Route::get('/turnos/agenda-atencion/turnos/{turno}', [AgendaAtencionController::class, 'show'])
+    ->whereNumber('turno')
+    ->middleware(['auth', 'perfil.kinesiologo', 'verified', 'perfil.completo'])
+    ->name('turnos.agenda-atencion.show');
+
+Route::get('/turnos/agenda-atencion/imprimir', [AgendaAtencionController::class, 'imprimir'])
+    ->middleware(['auth', 'perfil.kinesiologo', 'verified', 'perfil.completo'])
+    ->name('turnos.agenda-atencion.imprimir');
+
+Route::get('/turnos/agenda-atencion/pdf', [AgendaAtencionController::class, 'pdf'])
+    ->middleware(['auth', 'perfil.kinesiologo', 'verified', 'perfil.completo'])
+    ->name('turnos.agenda-atencion.pdf');
 
 Route::get('/documentos-clinicos/{documento}/descargar', DescargarDocumentoClinicoController::class)
     ->middleware(['auth', 'verified', 'perfil.completo'])
@@ -221,6 +258,9 @@ Route::middleware([
     'admin.or.superadmin',
     'verified',
 ])->group(function () {
+
+    Route::get('/alertas/recordatorios', AlertasRecordatorioController::class)
+        ->name('turnos.recordatorios.alertas');
 
     /*
     |--------------------------------------------------------------------------
