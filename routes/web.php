@@ -5,6 +5,7 @@ use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\AlertasRecordatorioController;
 use App\Http\Controllers\AnulacionBloqueoAgendaController;
 use App\Http\Controllers\AnulacionConfiguracionAgendaController;
+use App\Http\Controllers\AperturaHistoriaClinicaController;
 use App\Http\Controllers\AuditoriaController;
 use App\Http\Controllers\BloqueoAgendaController;
 use App\Http\Controllers\CambioDuracionAgendaController;
@@ -19,6 +20,7 @@ use App\Http\Controllers\EjercicioDomiciliarioController;
 use App\Http\Controllers\EnlaceAsistenciaTurnoController;
 use App\Http\Controllers\EspecialidadKinesiologiaController;
 use App\Http\Controllers\GeografiaController;
+use App\Http\Controllers\HistoriaClinicaDesdeTurnoController;
 use App\Http\Controllers\HistorialConfiguracionAgendaController;
 use App\Http\Controllers\JurisdiccionController;
 use App\Http\Controllers\MisMatriculasProfesionalesController;
@@ -28,6 +30,7 @@ use App\Http\Controllers\PerfilKinesiologaController;
 use App\Http\Controllers\PerfilPacienteController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PruebaFuncionalController;
+use App\Http\Controllers\RevisionDeclaracionSaludController;
 use App\Http\Controllers\SolicitarTurnoController;
 use App\Http\Controllers\TecnicaTerapeuticaController;
 use App\Http\Controllers\TipoEquipoTerapeuticoController;
@@ -88,6 +91,33 @@ Route::get('/turnos/agenda-atencion/pdf', [AgendaAtencionController::class, 'pdf
 Route::get('/documentos-clinicos/{documento}/descargar', DescargarDocumentoClinicoController::class)
     ->middleware(['auth', 'verified', 'perfil.completo'])
     ->name('documentos-clinicos.download');
+
+Route::get('/turnos/agenda-atencion/turnos/{turno}/historia-clinica', HistoriaClinicaDesdeTurnoController::class)
+    ->whereNumber('turno')
+    ->middleware(['auth', 'perfil.kinesiologo', 'verified', 'perfil.completo'])
+    ->name('historia-clinica.desde-turno');
+
+Route::get('/turnos/agenda-atencion/turnos/{turno}/historia-clinica/apertura', [AperturaHistoriaClinicaController::class, 'create'])
+    ->whereNumber('turno')
+    ->middleware(['auth', 'perfil.kinesiologo', 'verified', 'perfil.completo'])
+    ->name('historia-clinica.apertura.create');
+Route::post('/turnos/agenda-atencion/turnos/{turno}/historia-clinica/apertura', [AperturaHistoriaClinicaController::class, 'store'])
+    ->whereNumber('turno')
+    ->middleware(['auth', 'perfil.kinesiologo', 'verified', 'perfil.completo'])
+    ->name('historia-clinica.apertura.store');
+
+Route::get('/turnos/agenda-atencion/turnos/{turno}/historia-clinica/declaraciones/{declaracion}/revision', [RevisionDeclaracionSaludController::class, 'create'])
+    ->whereNumber(['turno', 'declaracion'])
+    ->middleware(['auth', 'perfil.kinesiologo', 'verified', 'perfil.completo'])
+    ->name('historia-clinica.revision.create');
+Route::post('/turnos/agenda-atencion/turnos/{turno}/historia-clinica/declaraciones/{declaracion}/revision/vista-previa', [RevisionDeclaracionSaludController::class, 'preview'])
+    ->whereNumber(['turno', 'declaracion'])
+    ->middleware(['auth', 'perfil.kinesiologo', 'verified', 'perfil.completo'])
+    ->name('historia-clinica.revision.preview');
+Route::post('/turnos/agenda-atencion/turnos/{turno}/historia-clinica/declaraciones/{declaracion}/revision/confirmar', [RevisionDeclaracionSaludController::class, 'confirmar'])
+    ->whereNumber(['turno', 'declaracion'])
+    ->middleware(['auth', 'perfil.kinesiologo', 'verified', 'perfil.completo'])
+    ->name('historia-clinica.revision.confirmar');
 
 Route::get('/turnos/mis-turnos', [MisTurnosController::class, 'index'])
     ->middleware(['auth', 'verified', 'perfil.completo', 'perfil.paciente'])
