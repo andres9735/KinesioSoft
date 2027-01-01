@@ -75,6 +75,78 @@ class PrepararResultadoRevisionDeclaracionTest extends TestCase
         app(PrepararResultadoRevisionDeclaracion::class)->preparar($fuente, $entrada);
     }
 
+    public function test_validar_negativas_conserva_original_y_procedencia_sin_resolver_el_minimo_profesional(): void
+    {
+        $declaracion = $this->declaracion(false);
+        foreach (array_keys(Fuente::LISTAS) as $bloque) {
+            $declaracion->forceFill([$bloque.'_respuesta' => 'no']);
+        }
+        $declaracion->syncOriginal();
+        $fuente = Fuente::desde($declaracion);
+        $entrada = $this->entrada($fuente);
+        try {
+            app(PrepararResultadoRevisionDeclaracion::class)->preparar($fuente, $entrada);
+            $this->fail('La negativa declarada no reemplaza el relevamiento profesional.');
+        } catch (ValidationException $error) {
+            foreach (array_keys(Minimo::TIPOS) as $tipo) {
+                $this->assertArrayHasKey('bloques.'.$tipo.'.resultado', $error->errors());
+            }
+        }
+        foreach (array_keys(Minimo::TIPOS) as $tipo) {
+            $entrada['complemento_profesional']['bloques'][$tipo] = ['resultado' => 'DESCONOCIDO', 'items' => []];
+        }
+        $resultado = app(PrepararResultadoRevisionDeclaracion::class)->preparar($fuente, $entrada);
+        foreach (array_keys(Fuente::LISTAS) as $bloque) {
+            $dictamen = $resultado->dictamenes[$bloque];
+            $this->assertSame(['items' => [], 'respuesta' => 'no'], $dictamen['datos_originales']);
+            $this->assertSame('VALIDAR', $dictamen['dictamen']);
+            $this->assertSame([], $dictamen['datos_admitidos']);
+            $this->assertSame('DECLARACION_PACIENTE', $dictamen['procedencias']['origen']);
+            $this->assertSame(10, $dictamen['procedencias']['declaracion_salud_id']);
+        }
+        foreach ($resultado->datosClinicos['bloques'] as $bloque) {
+            $this->assertSame('DESCONOCIDO', $bloque['resultado']);
+            $this->assertSame([], $bloque['items']);
+        }
+        $entradaConBase = $this->entrada($fuente);
+        unset($entradaConBase['complemento_profesional']['familia']);
+        $conBase = app(PrepararResultadoRevisionDeclaracion::class)->preparar($fuente, $entradaConBase, $this->base());
+        $this->assertSame('INFORMADO', $conBase->datosClinicos['bloques']['alergias']['resultado']);
+        $this->assertSame('Alergia profesional previa', $conBase->datosClinicos['bloques']['alergias']['items'][0]['descripcion']);
+    }
+
+    public function test_las_respuestas_explicitas_participan_en_la_huella_sin_inferir_las_historicas(): void
+    {
+        $declaracion = $this->declaracion(false);
+        $historica = Fuente::desde($declaracion);
+        foreach (array_keys(Fuente::LISTAS) as $bloque) {
+            $this->assertArrayNotHasKey('respuesta', $historica->bloques[$bloque]);
+            $copia = clone $declaracion;
+            $copia->forceFill([$bloque.'_respuesta' => 'no'])->syncOriginal();
+            $negativa = Fuente::desde($copia);
+            $this->assertSame('no', $negativa->bloques[$bloque]['respuesta']);
+            $this->assertNotSame($historica->huella, $negativa->huella);
+            $copia->forceFill(['estado' => 'REVISADA'])->syncOriginal();
+            $this->assertSame($negativa->huella, Fuente::desdeRevisada($copia)->huella);
+        }
+        $conItems = $this->declaracion();
+        $itemsHistoricos = Fuente::desde($conItems);
+        foreach (array_keys(Fuente::LISTAS) as $bloque) {
+            $this->assertArrayNotHasKey('respuesta', $itemsHistoricos->bloques[$bloque]);
+            $conItems->forceFill([$bloque.'_respuesta' => 'si']);
+        }
+        $conItems->syncOriginal();
+        $afirmativa = Fuente::desde($conItems);
+        foreach (array_keys(Fuente::LISTAS) as $bloque) {
+            $this->assertSame('si', $afirmativa->bloques[$bloque]['respuesta']);
+            $this->assertSame($itemsHistoricos->bloques[$bloque]['items'], $afirmativa->bloques[$bloque]['items']);
+        }
+        $entrada = $this->entrada($afirmativa);
+        unset($entrada['dictamenes']['antecedentes']['clasificacion']);
+        $this->expectException(ValidationException::class);
+        app(PrepararResultadoRevisionDeclaracion::class)->preparar($afirmativa, $entrada);
+    }
+
     public function test_corrige_valores_y_descripciones_sin_sobrescribir_originales_y_conserva_procedencia(): void
     {
         $fuente = $this->fuente();
@@ -160,7 +232,7 @@ class PrepararResultadoRevisionDeclaracionTest extends TestCase
             app(PrepararResultadoRevisionDeclaracion::class)->preparar($fuente, $entrada, $base);
             $this->fail('Se esperaba consentimiento explícito de la sustitución.');
         } catch (ValidationException $e) {
-            $this->assertArrayHasKey('sustituciones_base', $e->errors());
+            $this->assertArrayHasKey('sustituciones_base.altura_cm', $e->errors());
         }
         $entrada['sustituciones_base'] = ['altura_cm'];
         $resultado = app(PrepararResultadoRevisionDeclaracion::class)->preparar($fuente, $entrada, $base);
@@ -252,7 +324,7 @@ class PrepararResultadoRevisionDeclaracionTest extends TestCase
             app(PrepararResultadoRevisionDeclaracion::class)->preparar($fuente, $entrada, $base);
             $this->fail('El núcleo familiar previo no debe sustituirse silenciosamente.');
         } catch (ValidationException $e) {
-            $this->assertArrayHasKey('sustituciones_base', $e->errors());
+            $this->assertArrayHasKey('sustituciones_base.familia', $e->errors());
         }
         $entrada['sustituciones_base'] = ['familia', 'alergias'];
         $resultado = app(PrepararResultadoRevisionDeclaracion::class)->preparar($fuente, $entrada, $base);
@@ -261,6 +333,117 @@ class PrepararResultadoRevisionDeclaracionTest extends TestCase
         $this->assertSame('Alergia profesional previa', $resultado->linaje['items_base'][0]['descripcion']);
         $this->assertSame('Contacto de emergencia familiar', $resultado->linaje['integrantes_base'][0]['nombre_apellido']);
         $this->assertSame('Alergia profesional previa', $base->items->first()->descripcion);
+    }
+
+    #[DataProvider('listasCorregidas')]
+    public function test_cada_lista_contextualiza_todos_los_atributos_de_su_misma_fila_cero(string $bloque): void
+    {
+        $fuente = $this->fuente();
+        $entrada = $this->entrada($fuente);
+        $entrada['dictamenes'][$bloque] = ['dictamen' => 'CORREGIR', 'correccion' => ['items' => [[
+            'item_origen_id' => 999, 'tipo_destino' => 'invalido', 'descripcion' => '', 'procedencia' => '',
+        ]]]];
+        $antes = $entrada;
+        try {
+            app(PrepararResultadoRevisionDeclaracion::class)->preparar($fuente, $entrada);
+            $this->fail('Se esperaban los errores de la corrección.');
+        } catch (ValidationException $e) {
+            $esperadas = array_map(fn ($campo) => 'dictamenes.'.$bloque.'.correccion.items.0.'.$campo,
+                ['item_origen_id', 'tipo_destino', 'descripcion', 'procedencia']);
+            $this->assertSame($esperadas, array_keys($e->errors()));
+        }
+        $this->assertSame($antes, $entrada);
+    }
+
+    public static function listasCorregidas(): array
+    {
+        return [['antecedentes'], ['cirugias'], ['alergias'], ['medicacion']];
+    }
+
+    public function test_localiza_la_clasificacion_por_id_original_y_no_por_posicion(): void
+    {
+        $fuente = $this->fuente();
+        $entrada = $this->entrada($fuente);
+        unset($entrada['dictamenes']['antecedentes']['clasificacion'][101]);
+        try {
+            app(PrepararResultadoRevisionDeclaracion::class)->preparar($fuente, $entrada);
+            $this->fail('Se esperaba la clasificación del ítem 101.');
+        } catch (ValidationException $e) {
+            $this->assertSame(['dictamenes.antecedentes.clasificacion.101'], array_keys($e->errors()));
+        }
+    }
+
+    public function test_conserva_la_fila_de_aporte_y_de_familia_despues_de_normalizar(): void
+    {
+        $fuente = $this->fuente();
+        $entrada = $this->entrada($fuente);
+        $entrada['complemento_profesional']['bloques']['alergias'] = ['resultado' => 'INFORMADO', 'items' => [[], [
+            'descripcion' => 'Aporte nuevo', 'procedencia' => '', 'estado_codificacion' => 'PENDIENTE_CODIFICACION',
+        ]]];
+        try {
+            app(PrepararResultadoRevisionDeclaracion::class)->preparar($fuente, $entrada);
+            $this->fail('Se esperaba la fila 1 del aporte.');
+        } catch (ValidationException $e) {
+            $this->assertSame(['bloques.alergias.items.1.procedencia'], array_keys($e->errors()));
+        }
+        $entrada['complemento_profesional']['bloques']['alergias']['items'][1]['procedencia'] = 'REFERIDO_PACIENTE';
+        $entrada['complemento_profesional']['familia'] = ['resultado' => 'INFORMADO', 'integrantes' => [[], ['nombre_apellido' => 'Integrante', 'vinculo' => '']]];
+        try {
+            app(PrepararResultadoRevisionDeclaracion::class)->preparar($fuente, $entrada);
+            $this->fail('Se esperaba la fila 1 del núcleo familiar.');
+        } catch (ValidationException $e) {
+            $this->assertSame(['familia.integrantes.1.vinculo'], array_keys($e->errors()));
+        }
+        $entrada['complemento_profesional']['familia']['integrantes'][1]['vinculo'] = ' Hermana ';
+        $resultado = app(PrepararResultadoRevisionDeclaracion::class)->preparar($fuente, $entrada);
+        $this->assertSame('Hermana', $resultado->datosClinicos['familia']['integrantes'][0]['vinculo']);
+        $this->assertSame('Alergia declarada', $resultado->datosClinicos['bloques']['alergias']['items'][0]['descripcion']);
+        $this->assertSame('Aporte nuevo', $resultado->datosClinicos['bloques']['alergias']['items'][1]['descripcion']);
+        $this->assertSame([[], ['nombre_apellido' => 'Integrante', 'vinculo' => ' Hermana ']], $resultado->linaje['complemento_profesional']['familia']['integrantes']);
+        $this->assertArrayNotHasKey('indices', $resultado->datosClinicos);
+        $this->assertArrayNotHasKey('origenes', $resultado->linaje);
+        $this->assertSame(Fuente::huellaDe(['declaracion' => $fuente->huella, 'datos' => $resultado->datosClinicos,
+            'dictamenes' => $resultado->dictamenes, 'linaje' => $resultado->linaje]), $resultado->huellaResultado);
+    }
+
+    public function test_no_atribuye_errores_historicos_a_aportes_con_el_mismo_indice(): void
+    {
+        $fuente = $this->fuente();
+        $base = $this->base();
+        $base->items->first()->procedencia = 'INVALIDA';
+        $entrada = $this->entrada($fuente);
+        unset($entrada['complemento_profesional']['familia']);
+        $entrada['complemento_profesional']['bloques']['alergias'] = ['resultado' => 'INFORMADO', 'items' => [[
+            'descripcion' => 'Aporte válido', 'procedencia' => 'REFERIDO_PACIENTE', 'estado_codificacion' => 'PENDIENTE_CODIFICACION',
+        ]]];
+        try {
+            app(PrepararResultadoRevisionDeclaracion::class)->preparar($fuente, $entrada, $base);
+            $this->fail('Se esperaba el error histórico general.');
+        } catch (ValidationException $e) {
+            $this->assertSame(['version_base'], array_keys($e->errors()));
+        }
+        $this->assertSame('INVALIDA', $base->items->first()->procedencia);
+    }
+
+    public function test_el_limite_del_conjunto_combinado_no_se_asigna_a_una_fila_del_formulario(): void
+    {
+        $fuente = $this->fuente();
+        $base = $this->base();
+        $base->setRelation('items', new Collection(array_map(function ($i) use ($base) {
+            $item = clone $base->items->first();
+            $item->descripcion = 'Previo '.$i;
+
+            return $item;
+        }, range(1, 30))));
+        $entrada = $this->entrada($fuente);
+        unset($entrada['complemento_profesional']['familia']);
+        try {
+            app(PrepararResultadoRevisionDeclaracion::class)->preparar($fuente, $entrada, $base);
+            $this->fail('El conjunto de 31 antecedentes debe seguir rechazándose.');
+        } catch (ValidationException $e) {
+            $this->assertSame(['propuesta'], array_keys($e->errors()));
+        }
+        $this->assertCount(30, $base->items);
     }
 
     private function fuente(bool $conItems = true): Fuente
