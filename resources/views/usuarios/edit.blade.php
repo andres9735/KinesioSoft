@@ -99,19 +99,12 @@
                         </div>
 
                         <div class="md:col-span-2">
-                            <x-input-label for="rol" :value="__('Rol')" />
-                            <select
-                                id="rol"
-                                name="rol"
-                                class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                                required
-                            >
-                                @foreach ($rolesDisponibles as $valor => $label)
-                                    <option value="{{ $valor }}" {{ old('rol', $rolActual) === $valor ? 'selected' : '' }}>
-                                        {{ $label }}
-                                    </option>
-                                @endforeach
-                            </select>
+                            <p class="font-semibold">Rol actual: {{ $rolActual ?? 'Incidencia de asignación' }}</p>
+                            <p class="mt-2">Guardar estos datos conserva el rol asignado.</p>
+                            <div class="mt-3 flex flex-wrap gap-4">
+                                @if (auth()->id() !== $user->id)<a class="text-indigo-700 underline" href="{{ route('usuarios.roles.edit', $user->id) }}">Cambiar rol</a>@endif
+                                <a class="text-indigo-700 underline" href="{{ route('usuarios.permisos-efectivos', $user->id) }}">Consultar permisos efectivos</a>
+                            </div>
                             <x-input-error :messages="$errors->get('rol')" class="mt-2" />
                         </div>
                     </div>

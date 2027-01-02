@@ -2,16 +2,16 @@
 
 namespace App\Actions\Usuarios;
 
-use App\Actions\Pacientes\CrearPerfilPacienteAction;
 use App\Enums\RoleEnum;
 use App\Models\User;
 use App\Services\AuditoriaService;
+use App\Services\RolesPermisos\ResolverPermisosEfectivos;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 final class ActualizarUsuarioAction
 {
     public function __construct(
-        private readonly CrearPerfilPacienteAction $crearPerfilPacienteAction,
         private readonly AuditoriaService $auditoriaService
     ) {}
 
@@ -25,12 +25,14 @@ final class ActualizarUsuarioAction
     public function ejecutar(
         User $user,
         array $data,
-        RoleEnum $rol
+        ?RoleEnum $rol = null
     ): User {
         return DB::transaction(function () use ($user, $data, $rol): User {
-            $user->load('roles');
-
-            $rolAnterior = $user->roles->pluck('name')->first();
+            $user = User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $rolAnterior = app(ResolverPermisosEfectivos::class)->rol($user)?->name;
+            if ($rol !== null && $rol->value !== $rolAnterior) {
+                throw ValidationException::withMessages(['rol' => 'El cambio de rol requiere revisión y confirmación específicas.']);
+            }
 
             $valoresAnteriores = [];
             $valoresNuevos = [];
@@ -51,19 +53,6 @@ final class ActualizarUsuarioAction
                 'email' => $data['email'],
             ]);
 
-            $cambioRol = $rolAnterior !== $rol->value;
-
-            if ($cambioRol) {
-                $user->syncRoles([$rol->value]);
-
-                if (
-                    $rol === RoleEnum::PACIENTE
-                    && ! $user->paciente()->exists()
-                ) {
-                    $this->crearPerfilPacienteAction->ejecutar($user);
-                }
-            }
-
             if ($valoresAnteriores !== []) {
                 $this->auditoriaService->registrar(
                     evento: 'usuario_actualizado',
@@ -71,20 +60,6 @@ final class ActualizarUsuarioAction
                     auditable: $user,
                     valoresAnteriores: $valoresAnteriores,
                     valoresNuevos: $valoresNuevos
-                );
-            }
-
-            if ($cambioRol) {
-                $this->auditoriaService->registrar(
-                    evento: 'rol_cambiado',
-                    modulo: 'Usuarios',
-                    auditable: $user,
-                    valoresAnteriores: [
-                        'rol' => $rolAnterior,
-                    ],
-                    valoresNuevos: [
-                        'rol' => $rol->value,
-                    ]
                 );
             }
 

@@ -3,6 +3,8 @@
 namespace App\Services\Auditorias;
 
 use App\Models\Auditoria;
+use App\Models\User;
+use App\Services\RolesPermisos\AccesoConsultaRoles;
 use Illuminate\Database\Eloquent\Builder;
 
 final class AuditoriaQueryService
@@ -17,13 +19,15 @@ final class AuditoriaQueryService
      * }  $filtros
      */
     public function consultaFiltrada(
-        array $filtros = []
+        array $filtros = [],
+        ?User $actor = null
     ): Builder {
         $filtros = $this->normalizarFiltros(
             $filtros
         );
 
         $query = Auditoria::query();
+        $this->limitarAmbito($query, $actor);
 
         if ($filtros['fecha_desde'] !== null) {
             $query->whereDate(
@@ -63,16 +67,40 @@ final class AuditoriaQueryService
                     $query
                         ->whereLike(
                             'actor_nombre_snapshot',
-                            '%' . $actor . '%',
+                            '%'.$actor.'%',
                             caseSensitive: false
                         )
                         ->orWhereLike(
                             'actor_email_snapshot',
-                            '%' . $actor . '%',
+                            '%'.$actor.'%',
                             caseSensitive: false
                         );
                 }
             );
+        }
+
+        return $query;
+    }
+
+    public function limitarAmbito(Builder $query, ?User $actor = null): Builder
+    {
+        $actor ??= auth()->user();
+        if (! $actor instanceof User || $actor->esSuperadmin()) {
+            return $query;
+        }
+        $permitidos = app(AccesoConsultaRoles::class)
+            ->limitarUsuarios(User::query(), $actor)->select('users.id');
+        $tipoUsuario = (new User)->getMorphClass();
+        $query->where(function (Builder $q) use ($permitidos): void {
+            $q->whereNull('actor_user_id')->orWhereIn('actor_user_id', clone $permitidos);
+        })->where(function (Builder $q) use ($permitidos, $tipoUsuario): void {
+            $q->where('auditable_type', '<>', $tipoUsuario)->orWhereIn('auditable_id', clone $permitidos);
+        });
+        $restringidos = User::query()->whereNotIn('id', clone $permitidos)->pluck('id');
+        foreach ($restringidos as $id) {
+            $query->where(function (Builder $q) use ($id): void {
+                $q->whereNull('valores_nuevos')->orWhereJsonDoesntContain('valores_nuevos->beneficiarios', (int) $id);
+            });
         }
 
         return $query;
@@ -86,7 +114,6 @@ final class AuditoriaQueryService
      *     evento?: string|null,
      *     actor?: string|null
      * }  $filtros
-     *
      * @return array<string, string>
      */
     public function filtrosActivos(
@@ -96,14 +123,12 @@ final class AuditoriaQueryService
             $this->normalizarFiltros(
                 $filtros
             ),
-            static fn(?string $valor): bool =>
-            $valor !== null
+            static fn (?string $valor): bool => $valor !== null
         );
     }
 
     /**
      * @param  array<string, mixed>  $filtros
-     *
      * @return array{
      *     fecha_desde: string|null,
      *     fecha_hasta: string|null,

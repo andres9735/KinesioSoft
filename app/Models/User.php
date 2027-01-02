@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\RoleEnum;
+use App\Services\RolesPermisos\ResolverPermisosEfectivos;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -74,22 +75,22 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function esPaciente(): bool
     {
-        return $this->hasRole(RoleEnum::PACIENTE->value);
+        return app(ResolverPermisosEfectivos::class)->rol($this)?->name === RoleEnum::PACIENTE->value;
     }
 
     public function esKinesiologo(): bool
     {
-        return $this->hasRole(RoleEnum::KINESIOLOGO->value);
+        return app(ResolverPermisosEfectivos::class)->rol($this)?->name === RoleEnum::KINESIOLOGO->value;
     }
 
     public function esAdministrador(): bool
     {
-        return $this->hasRole(RoleEnum::ADMINISTRADOR->value);
+        return app(ResolverPermisosEfectivos::class)->rol($this)?->name === RoleEnum::ADMINISTRADOR->value;
     }
 
     public function esSuperadmin(): bool
     {
-        return $this->hasRole(RoleEnum::SUPERADMIN->value);
+        return app(ResolverPermisosEfectivos::class)->rol($this)?->name === RoleEnum::SUPERADMIN->value;
     }
 
     public function tieneDatosPersonalesCompletos(): bool

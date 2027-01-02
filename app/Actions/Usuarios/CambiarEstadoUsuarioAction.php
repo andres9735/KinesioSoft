@@ -7,6 +7,7 @@ use App\Exceptions\Usuarios\NoSePuedeDesactivarUnicoSuperadminException;
 use App\Models\User;
 use App\Services\AuditoriaService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 final class CambiarEstadoUsuarioAction
 {
@@ -17,6 +18,10 @@ final class CambiarEstadoUsuarioAction
     public function ejecutar(User $user): User
     {
         return DB::transaction(function () use ($user): User {
+            if (Schema::hasTable('role_module_state')) {
+                $estadoRoles = DB::table('role_module_state')->where('id', 1)->lockForUpdate()->first();
+                abort_if($estadoRoles?->phase === 'herencia_pendiente_verificacion', 503, 'La administración de accesos está temporalmente en verificación.');
+            }
             /*
              * Se bloquean los superadmins activos en un orden estable.
              * De esta forma, la comprobación del "último superadmin"
@@ -53,7 +58,7 @@ final class CambiarEstadoUsuarioAction
                 && $estadoAnterior
                 && $superadminsActivos->count() <= 1
             ) {
-                throw new NoSePuedeDesactivarUnicoSuperadminException();
+                throw new NoSePuedeDesactivarUnicoSuperadminException;
             }
 
             $usuario->activo = ! $estadoAnterior;
@@ -63,6 +68,9 @@ final class CambiarEstadoUsuarioAction
             }
 
             $usuario->save();
+            if (Schema::hasTable('role_module_state')) {
+                DB::table('role_module_state')->where('id', 1)->increment('revision');
+            }
 
             if (
                 ! $usuario->activo

@@ -1,4 +1,5 @@
 <x-app-layout>
+    @php($puedeGestionarCatalogos = app(\App\Services\RolesPermisos\ResolverPermisosEfectivos::class)->catalogos(auth()->user(), true))
     <x-slot name="header">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div class="space-y-1">
@@ -10,10 +11,12 @@
                 </p>
             </div>
 
-            <a href="{{ route('catalogos.jurisdicciones.create') }}"
-            class="inline-flex items-center justify-center rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold uppercase tracking-widest text-white shadow-sm transition hover:bg-green-700">
-                Nueva jurisdicción
-            </a>
+            @if ($puedeGestionarCatalogos)
+                <a href="{{ route('catalogos.jurisdicciones.create') }}"
+                class="inline-flex items-center justify-center rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold uppercase tracking-widest text-white shadow-sm transition hover:bg-green-700">
+                    Nueva jurisdicción
+                </a>
+            @endif
         </div>
     </x-slot>
 
@@ -55,31 +58,35 @@
                                                class="inline-flex items-center rounded-md bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-200">
                                                 Consultar
                                             </a>
-                                            <a href="{{ route('catalogos.jurisdicciones.edit', $jurisdiccion) }}"
-                                               class="inline-flex items-center rounded-md bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100">
-                                                Editar
-                                            </a>
+                                            @if ($puedeGestionarCatalogos)
+                                                <a href="{{ route('catalogos.jurisdicciones.edit', $jurisdiccion) }}"
+                                                   class="inline-flex items-center rounded-md bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100">
+                                                    Editar
+                                                </a>
+                                            @endif
 
-                                            <form method="POST"
-                                                  action="{{ route($jurisdiccion->activo ? 'catalogos.jurisdicciones.inactivar' : 'catalogos.jurisdicciones.reactivar', $jurisdiccion) }}"
-                                                  class="js-confirm-action"
-                                                  data-confirm-title="{{ $jurisdiccion->activo ? '¿Inactivar jurisdicción?' : '¿Reactivar jurisdicción?' }}"
-                                                  data-confirm-text="{{ $jurisdiccion->activo
-                                                        ? 'La jurisdicción dejará de estar disponible para nuevos formularios.'
-                                                        : 'La jurisdicción volverá a estar disponible para su uso.' }}"
-                                                  data-confirm-button="{{ $jurisdiccion->activo ? 'Sí, inactivar' : 'Sí, reactivar' }}"
-                                                  data-cancel-button="Cancelar"
-                                                  data-confirm-icon="{{ $jurisdiccion->activo ? 'warning' : 'question' }}">
-                                                @csrf
-                                                @method('PATCH')
+                                            @if ($puedeGestionarCatalogos)
+                                                <form method="POST"
+                                                      action="{{ route($jurisdiccion->activo ? 'catalogos.jurisdicciones.inactivar' : 'catalogos.jurisdicciones.reactivar', $jurisdiccion) }}"
+                                                      class="js-confirm-action"
+                                                      data-confirm-title="{{ $jurisdiccion->activo ? '¿Inactivar jurisdicción?' : '¿Reactivar jurisdicción?' }}"
+                                                      data-confirm-text="{{ $jurisdiccion->activo
+                                                            ? 'La jurisdicción dejará de estar disponible para nuevos formularios.'
+                                                            : 'La jurisdicción volverá a estar disponible para su uso.' }}"
+                                                      data-confirm-button="{{ $jurisdiccion->activo ? 'Sí, inactivar' : 'Sí, reactivar' }}"
+                                                      data-cancel-button="Cancelar"
+                                                      data-confirm-icon="{{ $jurisdiccion->activo ? 'warning' : 'question' }}">
+                                                    @csrf
+                                                    @method('PATCH')
 
-                                                <button type="submit"
-                                                        class="inline-flex items-center rounded-md px-3 py-1.5 text-xs font-semibold transition {{ $jurisdiccion->activo
-                                                            ? 'bg-red-50 text-red-700 hover:bg-red-100'
-                                                            : 'bg-green-50 text-green-700 hover:bg-green-100' }}">
-                                                    {{ $jurisdiccion->activo ? 'Inactivar' : 'Reactivar' }}
-                                                </button>
-                                            </form>
+                                                    <button type="submit"
+                                                            class="inline-flex items-center rounded-md px-3 py-1.5 text-xs font-semibold transition {{ $jurisdiccion->activo
+                                                                ? 'bg-red-50 text-red-700 hover:bg-red-100'
+                                                                : 'bg-green-50 text-green-700 hover:bg-green-100' }}">
+                                                        {{ $jurisdiccion->activo ? 'Inactivar' : 'Reactivar' }}
+                                                    </button>
+                                                </form>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>
@@ -92,12 +99,14 @@
                                         >
                                             @if ($q === '' && $estado === 'todos')
                                             <div class="mt-6">
-                                                <a
-                                                    href="{{ route('catalogos.jurisdicciones.create') }}"
-                                                    class="inline-flex items-center justify-center rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold uppercase tracking-widest text-white shadow-sm transition hover:bg-green-700"
-                                                >
-                                                    Crear primera jurisdicción
-                                                </a>
+                                                @if ($puedeGestionarCatalogos)
+                                                    <a
+                                                        href="{{ route('catalogos.jurisdicciones.create') }}"
+                                                        class="inline-flex items-center justify-center rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold uppercase tracking-widest text-white shadow-sm transition hover:bg-green-700"
+                                                    >
+                                                        Crear primera jurisdicción
+                                                    </a>
+                                                @endif
                                             </div>
                                             @endif
                                         </x-catalogos.empty-state>
@@ -117,21 +126,25 @@
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <a href="{{ route('catalogos.jurisdicciones.show', $jurisdiccion) }}" class="rounded-md bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700">Consultar</a>
-                                <a href="{{ route('catalogos.jurisdicciones.edit', $jurisdiccion) }}" class="rounded-md bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700">Editar</a>
-                                <form method="POST"
-                                      action="{{ route($jurisdiccion->activo ? 'catalogos.jurisdicciones.inactivar' : 'catalogos.jurisdicciones.reactivar', $jurisdiccion) }}"
-                                      class="js-confirm-action"
-                                      data-confirm-title="{{ $jurisdiccion->activo ? '¿Inactivar jurisdicción?' : '¿Reactivar jurisdicción?' }}"
-                                      data-confirm-text="{{ $jurisdiccion->activo ? 'La jurisdicción dejará de estar disponible para nuevos formularios.' : 'La jurisdicción volverá a estar disponible para su uso.' }}"
-                                      data-confirm-button="{{ $jurisdiccion->activo ? 'Sí, inactivar' : 'Sí, reactivar' }}"
-                                      data-cancel-button="Cancelar"
-                                      data-confirm-icon="{{ $jurisdiccion->activo ? 'warning' : 'question' }}">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" class="rounded-md px-3 py-1.5 text-xs font-semibold {{ $jurisdiccion->activo ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700' }}">
-                                        {{ $jurisdiccion->activo ? 'Inactivar' : 'Reactivar' }}
-                                    </button>
-                                </form>
+                                @if ($puedeGestionarCatalogos)
+                                    <a href="{{ route('catalogos.jurisdicciones.edit', $jurisdiccion) }}" class="rounded-md bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700">Editar</a>
+                                @endif
+                                @if ($puedeGestionarCatalogos)
+                                    <form method="POST"
+                                          action="{{ route($jurisdiccion->activo ? 'catalogos.jurisdicciones.inactivar' : 'catalogos.jurisdicciones.reactivar', $jurisdiccion) }}"
+                                          class="js-confirm-action"
+                                          data-confirm-title="{{ $jurisdiccion->activo ? '¿Inactivar jurisdicción?' : '¿Reactivar jurisdicción?' }}"
+                                          data-confirm-text="{{ $jurisdiccion->activo ? 'La jurisdicción dejará de estar disponible para nuevos formularios.' : 'La jurisdicción volverá a estar disponible para su uso.' }}"
+                                          data-confirm-button="{{ $jurisdiccion->activo ? 'Sí, inactivar' : 'Sí, reactivar' }}"
+                                          data-cancel-button="Cancelar"
+                                          data-confirm-icon="{{ $jurisdiccion->activo ? 'warning' : 'question' }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="rounded-md px-3 py-1.5 text-xs font-semibold {{ $jurisdiccion->activo ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700' }}">
+                                            {{ $jurisdiccion->activo ? 'Inactivar' : 'Reactivar' }}
+                                        </button>
+                                    </form>
+                                @endif
                             </div>
                         </article>
                     @empty

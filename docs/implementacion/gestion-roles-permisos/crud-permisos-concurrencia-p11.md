@@ -1,0 +1,57 @@
+# CRUD-P11 · Concurrencia física
+
+**15/12/2026 · P11 verificado.** Altas duplicadas, asignación primero y baja primero tienen PASS. Cada resultado conserva su evidencia original.
+
+## Primera corrida · destino y preflight
+
+- MariaDB 10.11.19/InnoDB con `REPEATABLE READ`, en `127.0.0.1:3318/kinesiosoft_crud_p11`. PID 24732, datadir nuevo, ACL privada y marcador propio. Se comprobaron la identidad de cada conexión, los privilegios, el esquema y el propietario del puerto.
+- 68 tablas, 65 migraciones, cuatro triggers e índice `permissions_capability_state_index` conforme. La preparación usó fixtures sintéticos y dejó la fase `identidades_preparadas`, revisión 1. El proceso observador tuvo lectura del esquema y `PROCESS`. Los trabajadores usaron una cuenta distinta con DML acotado a las tablas de la operación.
+- Los procesos invocaron los recorridos HTTP de Laravel mediante su kernel, con actores sintéticos, sesiones independientes y CSRF. La barrera detuvo A tras su adquisición efectiva del mutex. El observador correlacionó la espera de B con A en `INNODB_LOCK_WAITS`, `INNODB_TRX` e `INNODB_LOCKS`, con sondeo de 150 ms. No se abrió un servidor web de pruebas.
+
+El [lanzador](../../../tests/Integration/Certificacion/PermisosP11/Ejecutar-P11.ps1) provisiona la instancia. El [arnés PHP](../../../tests/Integration/Certificacion/PermisosP11/ejecutar.php) ejecuta y valida los escenarios. El arranque requirió aislar las rutas absolutas de caché de Laravel en Windows, admitir el identificador del marcador en el inventario y separar la compilación de vistas Blade de cada trabajador. Los intentos de arranque anteriores al ensayo físico se conservaron. Ninguno liberó una confirmación concurrente.
+
+## Resultado
+
+| Escenario | Evidencia | Resultado académico |
+| --- | --- | --- |
+| Altas duplicadas | B 6 esperó a A 5 sobre `role_module_state`, índice `PRIMARY`, fila 1, modo X. A devolvió 302 y confirmó una vez. B devolvió 409 y revirtió sin DML. Se verificó un único permiso vigente, ID 8, una auditoría, un comprobante y revisión 2. | **PASS**, 12 aserciones. |
+| Asignación primero | B 8 esperó a A 7 sobre el mismo mutex. A devolvió 302, B devolvió 409 y revirtió sin DML. La evidencia de A muestra un commit de la revisión previa de solo lectura y un commit de confirmación. Al detenerse, las huellas confirman el pivote permiso 3–rol 5, el permiso vigente, dos auditorías y dos comprobantes acumulados, y revisión 3. Las otras tablas conservaron sus huellas. | **ERROR del arnés**, 4 aserciones alcanzadas. El criterio de un commit había incluido la revisión. Se preservó el estado final y no se recalificó el JUnit. |
+| Baja primero | La campaña se detuvo antes de iniciar los trabajadores. | **PENDIENTE**. |
+
+La revisión `POST /roles/{rol}/permisos/revisar` usa el middleware administrativo existente, que abre y confirma una transacción exterior sobre las rutas `roles.*` con métodos de escritura. El diario de A registró ese primer commit antes de liberar su confirmación. El único DML observado en ese trabajador pertenece a la asignación confirmada. El arnés ahora mide y registra por separado la preparación y la confirmación, impide DML durante la preparación y admite seleccionar los dos escenarios pendientes de cierre. Se verificaron sintaxis, Pint y el parser de PowerShell. El ajuste de medición queda pendiente de una nueva corrida física autorizada. [Middleware](/C:/xampp/htdocs/Proyecto2026/KinesioSoft/app/Http/Middleware/EnsureAdminOrSuperadmin.php:43)
+
+## Evidencia y cierre
+
+- [JUnit](/C:/Users/Asus/AppData/Local/Temp/ksgrp-p11-0e95a0c2636840dda68af9e7b91dad0b/evidencia/junit.xml)
+- [Alta duplicada y espera](/C:/Users/Asus/AppData/Local/Temp/ksgrp-p11-0e95a0c2636840dda68af9e7b91dad0b/evidencia/altas-duplicadas/resultado.json)
+- [Espera de asignación primero](/C:/Users/Asus/AppData/Local/Temp/ksgrp-p11-0e95a0c2636840dda68af9e7b91dad0b/evidencia/asignacion-primero/observacion.ndjson)
+- [Diario de A](/C:/Users/Asus/AppData/Local/Temp/ksgrp-p11-0e95a0c2636840dda68af9e7b91dad0b/evidencia/asignacion-primero/A-transacciones.ndjson)
+- [Huellas al detenerse](/C:/Users/Asus/AppData/Local/Temp/ksgrp-p11-0e95a0c2636840dda68af9e7b91dad0b/evidencia/asignacion-primero/huellas-al-detener.json)
+- [Apagado nativo y puerto liberado](/C:/Users/Asus/AppData/Local/Temp/ksgrp-p11-0e95a0c2636840dda68af9e7b91dad0b/evidencia/cierre-windows.json)
+
+La corrida de confirmaciones registró dos commits con escritura, un commit de revisión sin DML y dos rollbacks. El setup y las migraciones quedaron fuera de esos conteos. El apagado nativo liberó 3318 y el datadir se conservó. Las bases permanentes quedaron fuera de la ejecución. La campaña dejó P12, la aplicación del esquema en desarrollo y MDB-11 pendientes. Rama `feature/gestion-roles-permisos`, HEAD `bcd2c815684190f9bf4a9f6014c057bd2a18fcda`, índice y stash preservados.
+
+## Segunda corrida · asignación primero y baja primero
+
+La autorización del 15/12/2026 abarcó solo esos dos escenarios. Se provisionó una instancia nueva MariaDB 10.11.19 en `127.0.0.1:3318/kinesiosoft_crud_p11`, PID 18752, con 68 tablas InnoDB, 65 migraciones, cuatro triggers y aislamiento `REPEATABLE READ`. La preparación dejó el módulo en `identidades_preparadas`, revisión 1. Se ejecutó `Ejecutar-P11.ps1 -Caso @('asignacion-primero','baja-primero')`. [Preflight](/C:/Users/Asus/AppData/Local/Temp/ksgrp-p11-487eefaba665448faf52d6f655d5d175/evidencia/preflight.json)
+
+| Escenario | Resultado y evidencia |
+| --- | --- |
+| Asignación primero | **PASS**, 14 aserciones. InnoDB observó a B 6 esperando a A 5 en `role_module_state`, índice `PRIMARY`, fila 1, modo X. A devolvió 302 y confirmó el vínculo permiso 3–rol 5. B devolvió 409 y revirtió sin DML. Se verificaron el permiso vigente, los cambios esperados en cuatro tablas, un comprobante con su auditoría y la revisión 2. El commit sin DML de la revisión de A quedó medido por separado. [Resultado](/C:/Users/Asus/AppData/Local/Temp/ksgrp-p11-487eefaba665448faf52d6f655d5d175/evidencia/asignacion-primero/resultado.json) |
+| Baja primero | **ERROR en el criterio del arnés**, 7 aserciones alcanzadas. InnoDB observó a B 7 esperando a A 8 en el mismo mutex. A devolvió 302 y confirmó la actualización. B devolvió 409 y registró un commit de confirmación sin DML, además del commit separado de revisión sin DML. El arnés exigía rollback nativo de B y se detuvo en `B_DEBIO_REVERTIR_SIN_DML`. El contraste completo por fila de ese escenario quedó pendiente. [Espera](/C:/Users/Asus/AppData/Local/Temp/ksgrp-p11-487eefaba665448faf52d6f655d5d175/evidencia/baja-primero/espera.json) · [Resultado B](/C:/Users/Asus/AppData/Local/Temp/ksgrp-p11-487eefaba665448faf52d6f655d5d175/evidencia/baja-primero/B-resultado.json) · [Diario de confirmación B](/C:/Users/Asus/AppData/Local/Temp/ksgrp-p11-487eefaba665448faf52d6f655d5d175/evidencia/baja-primero/B-confirmacion-transacciones.ndjson) |
+
+El rechazo de la asignación ocurre dentro de la transacción exterior del middleware administrativo de `roles.*`. El pipeline HTTP de Laravel puede entregar al middleware la respuesta 409 ya renderizada. Esa salida permite que la transacción exterior cierre con commit sin escrituras. El código de Laravel revierte una transacción interna mediante savepoint cuando existe una transacción exterior. El diario acredita el desenlace nativo del PDO y la ausencia de DML de B. El arnés no capturó la sentencia del savepoint. [Middleware administrativo](/C:/xampp/htdocs/Proyecto2026/KinesioSoft/app/Http/Middleware/EnsureAdminOrSuperadmin.php:43)
+
+Las huellas de las 68 tablas al detenerse muestran cambios únicamente en `permissions`, `auditorias`, `role_module_state` y `role_operation_receipts`. Se verificó la revisión 3 por huella y se confirmó que el conjunto de pivotes siguió siendo solo permiso 3–rol 5, sin asociar el permiso 4 en disputa. En la corrida se registraron dos commits de confirmación con DML, dos commits de revisión sin DML, un commit de confirmación sin DML y un rollback nativo. Estos conteos excluyen esquema y fixtures. [Huellas antes](/C:/Users/Asus/AppData/Local/Temp/ksgrp-p11-487eefaba665448faf52d6f655d5d175/evidencia/baja-primero/huellas-antes.json) · [Huellas al detenerse](/C:/Users/Asus/AppData/Local/Temp/ksgrp-p11-487eefaba665448faf52d6f655d5d175/evidencia/baja-primero/huellas-al-detener.json)
+
+Se conservan los JUnit originales sin recalificar resultados. El PASS de altas duplicadas quedó intacto y no se ejecutó de nuevo. El JUnit de la segunda corrida contiene 2 casos, 21 aserciones alcanzadas y 1 error. Se apagó la instancia propia de forma nativa y se verificó 3318 libre. Las bases permanentes quedaron fuera de la corrida. Queda pendiente ajustar y verificar el criterio de `baja-primero` para distinguir el commit exterior sin DML de una confirmación que otorgue el permiso. [JUnit de la segunda corrida](/C:/Users/Asus/AppData/Local/Temp/ksgrp-p11-487eefaba665448faf52d6f655d5d175/evidencia/junit.xml) · [Cierre Windows](/C:/Users/Asus/AppData/Local/Temp/ksgrp-p11-487eefaba665448faf52d6f655d5d175/evidencia/cierre-windows.json)
+
+## Tercera corrida · baja primero
+
+**PASS, 15 aserciones.** Se ejecutó exclusivamente `Ejecutar-P11.ps1 -Caso 'baja-primero'`. El ajuste del arnés exige para B HTTP 409, cero DML y un commit nativo de la transacción exterior. Los otros escenarios conservan su criterio anterior de rollback nativo. Se verificaron sintaxis PHP, Pint y `git diff --check`. [Arnés PHP](../../../tests/Integration/Certificacion/PermisosP11/ejecutar.php)
+
+El preflight confirmó una instancia MariaDB 10.11.19 nueva en `127.0.0.1:3318/kinesiosoft_crud_p11`, PID 17700, con 68 tablas InnoDB, 65 migraciones, cuatro triggers y `REPEATABLE READ`. InnoDB observó a B 6 esperando a A 5 sobre `role_module_state`, índice `PRIMARY`, fila 1, modo X. A devolvió HTTP 302 y confirmó la baja. B devolvió HTTP 409 y cerró su transacción exterior con un commit sin DML. Su primer commit sin escrituras, durante la revisión, quedó en el diario de preparación. [Preflight](/C:/Users/Asus/AppData/Local/Temp/ksgrp-p11-4de73c071e434639837b2259df0e411d/evidencia/preflight.json) · [Espera física](/C:/Users/Asus/AppData/Local/Temp/ksgrp-p11-4de73c071e434639837b2259df0e411d/evidencia/baja-primero/espera.json) · [Resultado](/C:/Users/Asus/AppData/Local/Temp/ksgrp-p11-4de73c071e434639837b2259df0e411d/evidencia/baja-primero/resultado.json)
+
+El observador verificó que el permiso 4 estaba dado de baja, que el rol 6 quedó sin asociarlo y que `role_has_permissions` conservó su huella. Solo cambiaron las cuatro tablas esperadas. Se comprobó una auditoría enlazada al comprobante de A y el avance de revisión 1 a 2. No quedaron sesiones de los trabajadores. La instancia se apagó de forma nativa y el puerto quedó libre. Se conservaron los archivos de la instancia y la evidencia. [Huellas](/C:/Users/Asus/AppData/Local/Temp/ksgrp-p11-4de73c071e434639837b2259df0e411d/evidencia/baja-primero/huellas.json) · [JUnit](/C:/Users/Asus/AppData/Local/Temp/ksgrp-p11-4de73c071e434639837b2259df0e411d/evidencia/junit.xml) · [Cierre Windows](/C:/Users/Asus/AppData/Local/Temp/ksgrp-p11-4de73c071e434639837b2259df0e411d/evidencia/cierre-windows.json)
+
+Los JUnit y resultados de los PASS de altas duplicadas y asignación primero conservaron sus SHA-256. P11 queda verificado con 3 escenarios PASS y 41 aserciones en los resultados conformes de esos escenarios. Las bases permanentes quedaron fuera de la ejecución. P12, la aplicación de la migración en desarrollo y MDB-11 quedan pendientes.

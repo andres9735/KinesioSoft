@@ -1,0 +1,42 @@
+{
+    "format": 1,
+    "destination": "127.0.0.1:3307/kinesiosoftcert",
+    "marker": "ad8ba66e-4dd6-45c4-9aa5-aa1861dc6929",
+    "migration": "2026_11_30_000001_add_role_identity_and_name_reservations",
+    "files": {
+        "scripts/Certificacion/AdministracionGrp02/Nucleo.php": "3875b8669374a22f0cfe036099b35d458145bcaba0978b7ff8e0d1dcff7f0a37",
+        "scripts/Certificacion/AdministracionGrp02/Operacion.php": "8d891e3e5d842e385c959e9a8befa7cd1f4bd420662f02989216f851a484b1f9",
+        "scripts/Certificacion/AdministracionGrp02/ejecutar.php": "cbdb5a6beb57109a33ae4fcb6d356525046876870f5948764bb81ebe17de08c8",
+        "scripts/Certificacion/Preparar-IdentidadesGrp02.ps1": "d6543bd0f03bab6a7783549bcc4c34b3037542c45d51b6746d9c52546c78435b",
+        "scripts/Certificacion/Respaldo.Common.ps1": "91c2cdd5bdfc397485692b20c31aa64a99cb989f6aec9f5466a2c0ae64d1eee5",
+        "scripts/Certificacion/RespaldoCertificacion.php": "ad34492adef0f68ece6bab60bfe800bdd4501b34018cb003aefcf27848a90917",
+        "app/Models/Role.php": "09b307ccce02f74802ec22a4a345fa46ceabacb5c4b5caf2cf1ca6b969370dad",
+        "app/Enums/RoleEnum.php": "79264efbea37862e66129783c439d962864fba78096f34c1a5c5e668080e5c24",
+        "app/Services/RolesPermisos/ConciliarIdentidadRolesService.php": "25563552a874cc57f0472f8754865d5e3c7486da14bd8460b8e038bd743e4dcd",
+        "app/Services/RolesPermisos/NormalizarDenominacionRol.php": "c320723daea25ae2af5e7ef5a7f85e6fbb975899f57bec896ad04cff0daae72f",
+        "app/Services/RolesPermisos/EstadoGestionRoles.php": "b0b0a361d64e38dc089021ea13e410afc8258d8a57f83a4852c79a3aaf54d303",
+        "database/migrations/2026_11_30_000001_add_role_identity_and_name_reservations.php": "e183fb79a1186ca7f93e388863b1460f9f2a7d9eaaf70057f6e2537cc349d19a",
+        "composer.lock": "72e7a6ff38e35108df9706e79cece16c9f1b76133c7158970efb947a7dc49f15",
+        "vendor/composer/installed.json": "6783580fb1616b30ebe0650f94a6c16c4b8cc7a46338a9fda906912fec7ff9dd"
+    },
+    "evidence": {
+        "C:/Users/Asus/KinesioSoft-Respaldos/certificacion/cert-20261130T164232Z-ab10d9bb4f3b439ab91b7e25e4cb74ae/inventario-antes.json": "9eaa4c201af6527de4bdc82abd8eeb372dc344a9ad5b213127edb1c06c8bb8f9",
+        "C:/Users/Asus/KinesioSoft-Respaldos/certificacion/cert-20261130T164232Z-ab10d9bb4f3b439ab91b7e25e4cb74ae/manifiesto.json": "0f00d09815890fcbebc314bbc960700a86105e3c8994e0d14d913fab7e5d2573",
+        "C:/Users/Asus/KinesioSoft-Recuperacion/ensayo-20261130T170642Z-6c47564e5e4f4a1e99b36bc4e16fa025/resultado.json": "12ca2aab98348b2105862fa21bf812709e5b94da67852e6ba2385779e3736def",
+        "C:/Users/Asus/KinesioSoft-Recuperacion/ensayo-20261130T170642Z-6c47564e5e4f4a1e99b36bc4e16fa025/comparacion.json": "c0edaaa8d17ea9f92f15ba6ca06e1ccd39332e6bb2a688a6257d33d17bb4d107",
+        "C:/Users/Asus/KinesioSoft-Recuperacion/ensayo-20261130T170642Z-6c47564e5e4f4a1e99b36bc4e16fa025/importacion.json": "7410eb940d620b37d2eec9fc979895ab8da7387a42a89781f6d2de87e37f0a34"
+    },
+    "ddl": [
+        "alter table `roles` add `canonical_code` varchar(32) null",
+        "alter table `roles` add `deleted_at` timestamp null",
+        "alter table `roles` add unique `roles_canonical_code_unique`(`canonical_code`)",
+        "alter table `roles` modify `name` varchar(255) collate 'utf8mb4_bin' not null",
+        "create table `role_name_reservations` (`id` bigint unsigned not null auto_increment primary key, `role_id` bigint unsigned not null, `denomination` varchar(255) not null, `normalized_key` varbinary(1600) not null, `normalizer_version` smallint unsigned not null, `registered_at` timestamp not null) default character set utf8mb4 collate 'utf8mb4_unicode_ci' engine = InnoDB",
+        "alter table `role_name_reservations` add constraint `role_name_reservations_role_id_foreign` foreign key (`role_id`) references `roles` (`id`) on delete restrict",
+        "alter table `role_name_reservations` add unique `role_name_reservations_normalized_key_unique`(`normalized_key`)",
+        "CREATE TABLE role_module_state (id INTEGER PRIMARY KEY CHECK (id = 1), phase VARCHAR(40) NOT NULL, revision BIGINT NOT NULL DEFAULT 0 CHECK (revision >= 0)) ENGINE=InnoDB",
+        "create table `role_operation_receipts` (`id` char(36) not null, `actor_user_id` bigint unsigned not null, `operation` varchar(40) not null, `request_fingerprint` char(64) not null, `result` json not null, `auditoria_id` bigint unsigned not null, `created_at` timestamp not null, primary key (`id`)) default character set utf8mb4 collate 'utf8mb4_unicode_ci' engine = InnoDB",
+        "alter table `role_operation_receipts` add constraint `role_operation_receipts_actor_user_id_foreign` foreign key (`actor_user_id`) references `users` (`id`) on delete restrict",
+        "alter table `role_operation_receipts` add constraint `role_operation_receipts_auditoria_id_foreign` foreign key (`auditoria_id`) references `auditorias` (`id`) on delete restrict"
+    ]
+}

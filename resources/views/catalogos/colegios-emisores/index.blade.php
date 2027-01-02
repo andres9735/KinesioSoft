@@ -1,4 +1,5 @@
 <x-app-layout>
+    @php($puedeGestionarCatalogos = app(\App\Services\RolesPermisos\ResolverPermisosEfectivos::class)->catalogos(auth()->user(), true, 'colegios'))
     <x-slot name="header">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div class="space-y-1">
@@ -10,10 +11,12 @@
                 </p>
             </div>
 
-            <a href="{{ route('catalogos.colegios.create') }}"
-               class="inline-flex items-center justify-center rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold uppercase tracking-widest text-white shadow-sm transition hover:bg-green-700">
-                Nuevo colegio emisor
-            </a>
+            @if ($puedeGestionarCatalogos)
+                <a href="{{ route('catalogos.colegios.create') }}"
+                   class="inline-flex items-center justify-center rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold uppercase tracking-widest text-white shadow-sm transition hover:bg-green-700">
+                    Nuevo colegio emisor
+                </a>
+            @endif
         </div>
     </x-slot>
 
@@ -21,25 +24,27 @@
         <div class="max-w-7xl mx-auto space-y-6 sm:px-6 lg:px-8">
 
             <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-100">
-                <form method="GET" action="{{ route('catalogos.colegios.index') }}" class="mb-6 grid gap-4 border-b border-gray-100 pb-6 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-end">
-                    <div>
-                        <label for="q" class="block text-sm font-medium text-gray-700">Buscar por nombre o sigla</label>
-                        <input id="q" name="q" type="search" value="{{ $q }}" placeholder="Nombre o sigla del colegio"
-                               class="mt-1 block w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-green-500 focus:ring-green-500">
-                    </div>
-                    <div>
-                        <label for="estado" class="block text-sm font-medium text-gray-700">Estado</label>
-                        <select id="estado" name="estado" class="mt-1 block w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-green-500 focus:ring-green-500">
-                            <option value="todos" @selected($estado === 'todos')>Todos</option>
-                            <option value="activos" @selected($estado === 'activos')>Activos</option>
-                            <option value="inactivos" @selected($estado === 'inactivos')>Inactivos</option>
-                        </select>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button type="submit" class="inline-flex flex-1 items-center justify-center rounded-lg bg-green-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-700 sm:flex-none">Buscar</button>
-                        <a href="{{ route('catalogos.colegios.index') }}" class="inline-flex flex-1 items-center justify-center rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 sm:flex-none">Limpiar filtros</a>
-                    </div>
-                </form>
+                @if ($puedeGestionarCatalogos)
+                    <form method="GET" action="{{ route('catalogos.colegios.index') }}" class="mb-6 grid gap-4 border-b border-gray-100 pb-6 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-end">
+                        <div>
+                            <label for="q" class="block text-sm font-medium text-gray-700">Buscar por nombre o sigla</label>
+                            <input id="q" name="q" type="search" value="{{ $q }}" placeholder="Nombre o sigla del colegio"
+                                   class="mt-1 block w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-green-500 focus:ring-green-500">
+                        </div>
+                        <div>
+                            <label for="estado" class="block text-sm font-medium text-gray-700">Estado</label>
+                            <select id="estado" name="estado" class="mt-1 block w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-green-500 focus:ring-green-500">
+                                <option value="todos" @selected($estado === 'todos')>Todos</option>
+                                <option value="activos" @selected($estado === 'activos')>Activos</option>
+                                <option value="inactivos" @selected($estado === 'inactivos')>Inactivos</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="submit" class="inline-flex flex-1 items-center justify-center rounded-lg bg-green-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-700 sm:flex-none">Buscar</button>
+                            <a href="{{ route('catalogos.colegios.index') }}" class="inline-flex flex-1 items-center justify-center rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 sm:flex-none">Limpiar filtros</a>
+                        </div>
+                    </form>
+                @endif
                 <div class="mb-6 flex items-center justify-between">
                     <div>
                         <h3 class="text-lg font-semibold text-gray-900">
@@ -106,42 +111,46 @@
                                                        class="inline-flex items-center rounded-lg bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-200">
                                                         Consultar
                                                     </a>
-                                                    <a href="{{ route('catalogos.colegios.edit', $colegio) }}"
-                                                       class="inline-flex items-center rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100">
-                                                        Editar
-                                                    </a>
+                                                    @if ($puedeGestionarCatalogos)
+                                                        <a href="{{ route('catalogos.colegios.edit', $colegio) }}"
+                                                           class="inline-flex items-center rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100">
+                                                            Editar
+                                                        </a>
+                                                    @endif
 
-                                                    <form action="{{ route($colegio->activo ? 'catalogos.colegios.inactivar' : 'catalogos.colegios.reactivar', $colegio) }}"
-                                                          method="POST"
-                                                          class="inline js-confirm-action"
-                                                          @if ($colegio->activo)
-                                                              data-confirm-title="¿Inactivar colegio emisor?"
-                                                              data-confirm-text="El colegio emisor dejará de estar disponible para nuevas asignaciones, pero se conservará el historial relacionado."
-                                                              data-confirm-button="Sí, inactivar"
-                                                              data-cancel-button="Cancelar"
-                                                              data-confirm-icon="warning"
-                                                          @else
-                                                              data-confirm-title="¿Reactivar colegio emisor?"
-                                                              data-confirm-text="El colegio emisor volverá a estar disponible si su jurisdicción está activa."
-                                                              data-confirm-button="Sí, reactivar"
-                                                              data-cancel-button="Cancelar"
-                                                              data-confirm-icon="question"
-                                                          @endif>
-                                                        @csrf
-                                                        @method('PATCH')
+                                                    @if ($puedeGestionarCatalogos)
+                                                        <form action="{{ route($colegio->activo ? 'catalogos.colegios.inactivar' : 'catalogos.colegios.reactivar', $colegio) }}"
+                                                              method="POST"
+                                                              class="inline js-confirm-action"
+                                                              @if ($colegio->activo)
+                                                                  data-confirm-title="¿Inactivar colegio emisor?"
+                                                                  data-confirm-text="El colegio emisor dejará de estar disponible para nuevas asignaciones, pero se conservará el historial relacionado."
+                                                                  data-confirm-button="Sí, inactivar"
+                                                                  data-cancel-button="Cancelar"
+                                                                  data-confirm-icon="warning"
+                                                              @else
+                                                                  data-confirm-title="¿Reactivar colegio emisor?"
+                                                                  data-confirm-text="El colegio emisor volverá a estar disponible si su jurisdicción está activa."
+                                                                  data-confirm-button="Sí, reactivar"
+                                                                  data-cancel-button="Cancelar"
+                                                                  data-confirm-icon="question"
+                                                              @endif>
+                                                            @csrf
+                                                            @method('PATCH')
 
-                                                        @if ($colegio->activo)
-                                                            <button type="submit"
-                                                                    class="inline-flex items-center rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-100">
-                                                                Inactivar
-                                                            </button>
-                                                        @else
-                                                            <button type="submit"
-                                                                    class="inline-flex items-center rounded-lg bg-green-50 px-3 py-1.5 text-xs font-semibold text-green-700 transition hover:bg-green-100">
-                                                                Reactivar
-                                                            </button>
-                                                        @endif
-                                                    </form>
+                                                            @if ($colegio->activo)
+                                                                <button type="submit"
+                                                                        class="inline-flex items-center rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-100">
+                                                                    Inactivar
+                                                                </button>
+                                                            @else
+                                                                <button type="submit"
+                                                                        class="inline-flex items-center rounded-lg bg-green-50 px-3 py-1.5 text-xs font-semibold text-green-700 transition hover:bg-green-100">
+                                                                    Reactivar
+                                                                </button>
+                                                            @endif
+                                                        </form>
+                                                    @endif
                                                 </div>
                                             </td>
                                         </tr>
@@ -165,21 +174,25 @@
                                 </p>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <a href="{{ route('catalogos.colegios.show', $colegio) }}" class="rounded-md bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700">Consultar</a>
-                                    <a href="{{ route('catalogos.colegios.edit', $colegio) }}" class="rounded-md bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700">Editar</a>
-                                    <form method="POST"
-                                          action="{{ route($colegio->activo ? 'catalogos.colegios.inactivar' : 'catalogos.colegios.reactivar', $colegio) }}"
-                                          class="js-confirm-action"
-                                          data-confirm-title="{{ $colegio->activo ? '¿Inactivar colegio emisor?' : '¿Reactivar colegio emisor?' }}"
-                                          data-confirm-text="{{ $colegio->activo ? 'El colegio emisor dejará de estar disponible para nuevas asignaciones, pero se conservará el historial relacionado.' : 'El colegio emisor volverá a estar disponible si su jurisdicción está activa.' }}"
-                                          data-confirm-button="{{ $colegio->activo ? 'Sí, inactivar' : 'Sí, reactivar' }}"
-                                          data-cancel-button="Cancelar"
-                                          data-confirm-icon="{{ $colegio->activo ? 'warning' : 'question' }}">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit" class="rounded-md px-3 py-1.5 text-xs font-semibold {{ $colegio->activo ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700' }}">
-                                            {{ $colegio->activo ? 'Inactivar' : 'Reactivar' }}
-                                        </button>
-                                    </form>
+                                    @if ($puedeGestionarCatalogos)
+                                        <a href="{{ route('catalogos.colegios.edit', $colegio) }}" class="rounded-md bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700">Editar</a>
+                                    @endif
+                                    @if ($puedeGestionarCatalogos)
+                                        <form method="POST"
+                                              action="{{ route($colegio->activo ? 'catalogos.colegios.inactivar' : 'catalogos.colegios.reactivar', $colegio) }}"
+                                              class="js-confirm-action"
+                                              data-confirm-title="{{ $colegio->activo ? '¿Inactivar colegio emisor?' : '¿Reactivar colegio emisor?' }}"
+                                              data-confirm-text="{{ $colegio->activo ? 'El colegio emisor dejará de estar disponible para nuevas asignaciones, pero se conservará el historial relacionado.' : 'El colegio emisor volverá a estar disponible si su jurisdicción está activa.' }}"
+                                              data-confirm-button="{{ $colegio->activo ? 'Sí, inactivar' : 'Sí, reactivar' }}"
+                                              data-cancel-button="Cancelar"
+                                              data-confirm-icon="{{ $colegio->activo ? 'warning' : 'question' }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="rounded-md px-3 py-1.5 text-xs font-semibold {{ $colegio->activo ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700' }}">
+                                                {{ $colegio->activo ? 'Inactivar' : 'Reactivar' }}
+                                            </button>
+                                        </form>
+                                    @endif
                                 </div>
                             </article>
                         @endforeach
@@ -195,10 +208,12 @@
                     >
                         @if ($q === '' && $estado === 'todos')
                             <div class="mt-6">
-                                <a href="{{ route('catalogos.colegios.create') }}"
-                                   class="inline-flex items-center justify-center rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold uppercase tracking-widest text-white shadow-sm transition hover:bg-green-700">
-                                    Crear primer colegio emisor
-                                </a>
+                                @if ($puedeGestionarCatalogos)
+                                    <a href="{{ route('catalogos.colegios.create') }}"
+                                       class="inline-flex items-center justify-center rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold uppercase tracking-widest text-white shadow-sm transition hover:bg-green-700">
+                                        Crear primer colegio emisor
+                                    </a>
+                                @endif
                             </div>
                         @endif
                     </x-catalogos.empty-state>

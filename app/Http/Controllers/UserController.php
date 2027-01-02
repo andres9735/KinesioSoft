@@ -5,15 +5,20 @@ namespace App\Http\Controllers;
 use App\Actions\Usuarios\ActualizarUsuarioAction;
 use App\Actions\Usuarios\CambiarEstadoUsuarioAction;
 use App\Actions\Usuarios\CrearUsuarioAction;
-use App\Enums\RoleEnum;
 use App\Exceptions\Usuarios\NoSePuedeDesactivarUnicoSuperadminException;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
+use App\Models\Role;
 use App\Models\User;
+use App\Policies\UserPolicy;
+use App\Services\RolesPermisos\AccesoConsultaRoles;
+use App\Services\RolesPermisos\ResolverPermisosEfectivos;
+use App\Services\RolesPermisos\RolesAsignablesService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class UserController extends Controller
@@ -28,16 +33,16 @@ class UserController extends Controller
     {
         Gate::authorize('viewAny', User::class);
 
-        $usuarios = User::query()
+        $usuarios = app(AccesoConsultaRoles::class)->limitarUsuarios(User::query(), $request->user())
             ->with(['roles', 'paciente', 'kinesiologa'])
             ->when($request->filled('buscar'), function ($query) use ($request) {
                 $buscar = $request->string('buscar')->toString();
 
                 $query->where(function ($q) use ($buscar) {
-                    $q->where('name', 'like', '%' . $buscar . '%')
-                        ->orWhere('apellido', 'like', '%' . $buscar . '%')
-                        ->orWhere('email', 'like', '%' . $buscar . '%')
-                        ->orWhere('dni', 'like', '%' . $buscar . '%');
+                    $q->where('name', 'like', '%'.$buscar.'%')
+                        ->orWhere('apellido', 'like', '%'.$buscar.'%')
+                        ->orWhere('email', 'like', '%'.$buscar.'%')
+                        ->orWhere('dni', 'like', '%'.$buscar.'%');
                 });
             })
             ->when($request->filled('rol'), function ($query) use ($request) {
@@ -62,7 +67,9 @@ class UserController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('usuarios.index', compact('usuarios'));
+        $rolesFiltro = Role::query()->where('guard_name', 'web')->orderBy('name')->pluck('name');
+
+        return view('usuarios.index', compact('usuarios', 'rolesFiltro'));
     }
 
     public function create(): View
@@ -72,16 +79,7 @@ class UserController extends Controller
         /** @var User $usuarioAutenticado */
         $usuarioAutenticado = Auth::user();
 
-        $rolesDisponibles = $usuarioAutenticado->esSuperadmin()
-            ? [
-                RoleEnum::PACIENTE->value => 'Paciente',
-                RoleEnum::KINESIOLOGO->value => 'Kinesiólogo',
-                RoleEnum::ADMINISTRADOR->value => 'Administrador',
-            ]
-            : [
-                RoleEnum::PACIENTE->value => 'Paciente',
-                RoleEnum::KINESIOLOGO->value => 'Kinesiólogo',
-            ];
+        $rolesDisponibles = app(RolesAsignablesService::class)->listar($usuarioAutenticado);
 
         return view('usuarios.create', compact('rolesDisponibles'));
     }
@@ -95,7 +93,7 @@ class UserController extends Controller
 
         $this->crearUsuarioAction->ejecutar(
             $data,
-            RoleEnum::from($data['rol'])
+            Role::findByName($data['rol'], 'web')
         );
 
         return redirect()
@@ -105,6 +103,7 @@ class UserController extends Controller
 
     public function edit(User $user): View
     {
+        abort_unless(app(UserPolicy::class)->update(Auth::user(), $user), 403);
         Gate::authorize('update', $user);
 
         /** @var User $usuarioAutenticado */
@@ -112,43 +111,29 @@ class UserController extends Controller
 
         $user->load('roles');
 
-        if ($user->esSuperadmin()) {
-            $rolesDisponibles = [
-                RoleEnum::SUPERADMIN->value => 'Superadmin',
-            ];
-        } else {
-            $rolesDisponibles = $usuarioAutenticado->esSuperadmin()
-                ? [
-                    RoleEnum::PACIENTE->value => 'Paciente',
-                    RoleEnum::KINESIOLOGO->value => 'Kinesiólogo',
-                    RoleEnum::ADMINISTRADOR->value => 'Administrador',
-                    RoleEnum::SUPERADMIN->value => 'Superadmin',
-                ]
-                : [
-                    RoleEnum::PACIENTE->value => 'Paciente',
-                    RoleEnum::KINESIOLOGO->value => 'Kinesiólogo',
-                ];
-        }
+        $rolActual = app(ResolverPermisosEfectivos::class)->rol($user)?->name;
 
-        $rolActual = $user->roles->pluck('name')->first();
-
-        return view('usuarios.edit', compact('user', 'rolesDisponibles', 'rolActual'));
+        return view('usuarios.edit', compact('user', 'rolActual'));
     }
 
     public function update(
         UpdateUserRequest $request,
         User $user
     ): RedirectResponse {
+        abort_unless(app(UserPolicy::class)->update(Auth::user(), $user), 403);
         Gate::authorize('update', $user);
 
         $data = $request->validated();
 
-        Gate::authorize('changeRole', [$user, $data['rol']]);
+        $rolActual = app(ResolverPermisosEfectivos::class)->rol($user)?->name;
+        if (isset($data['rol']) && $data['rol'] !== $rolActual) {
+            abort_unless(app(UserPolicy::class)->changeRole(Auth::user(), $user, $data['rol']), 403);
+            throw ValidationException::withMessages(['rol' => 'Usá Cambiar rol para revisar y confirmar una sustitución.']);
+        }
 
         $this->actualizarUsuarioAction->ejecutar(
             $user,
-            $data,
-            RoleEnum::from($data['rol'])
+            $data
         );
 
         return redirect()
@@ -158,6 +143,7 @@ class UserController extends Controller
 
     public function toggleActivo(User $user): RedirectResponse
     {
+        abort_unless(app(UserPolicy::class)->toggleActivo(Auth::user(), $user), 403);
         Gate::authorize('toggleActivo', $user);
 
         try {

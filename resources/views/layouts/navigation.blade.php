@@ -5,6 +5,7 @@
         $user->esAdministrador() ||
         $user->esSuperadmin();
     $recibeAlertasRecordatorios = $user->activo && $user->esAdministrador();
+    $puedeConsultarCatalogos = app(\App\Services\RolesPermisos\ResolverPermisosEfectivos::class)->puedeEntrarCatalogos($user);
     $cantidadAlertasRecordatorios = $recibeAlertasRecordatorios
         ? app(\App\Services\Turnos\ConsultarAlertasRecordatorioService::class)->contar($user)
         : 0;
@@ -93,12 +94,19 @@
                         </x-nav-link>
                     @endif
 
+                    @if (! $esAdministrativo && $puedeConsultarCatalogos)
+                        <x-nav-link :href="route('catalogos.index')" :active="request()->routeIs('catalogos.*')">Catálogos</x-nav-link>
+                    @endif
                     @if ($esAdministrativo)
                         <x-nav-link
                             :href="route('usuarios.index')"
                             :active="request()->routeIs('usuarios.*')"
                         >
                             Usuarios
+                        </x-nav-link>
+
+                        <x-nav-link :href="route('roles.index')" :active="request()->routeIs('roles.*', 'permisos.*')">
+                            Roles y permisos
                         </x-nav-link>
 
                         <x-nav-link
@@ -292,12 +300,19 @@
                 </x-responsive-nav-link>
             @endif
 
+            @if (! $esAdministrativo && $puedeConsultarCatalogos)
+                <x-responsive-nav-link :href="route('catalogos.index')" :active="request()->routeIs('catalogos.*')">Catálogos</x-responsive-nav-link>
+            @endif
             @if ($esAdministrativo)
                 <x-responsive-nav-link
                     :href="route('usuarios.index')"
                     :active="request()->routeIs('usuarios.*')"
                 >
                     Usuarios
+                </x-responsive-nav-link>
+
+                <x-responsive-nav-link :href="route('roles.index')" :active="request()->routeIs('roles.*', 'permisos.*')">
+                    Roles y permisos
                 </x-responsive-nav-link>
 
                 <x-responsive-nav-link

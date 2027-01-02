@@ -2,9 +2,9 @@
 
 namespace App\Policies;
 
-use App\Enums\RoleEnum;
 use App\Models\Auditoria;
 use App\Models\User;
+use App\Services\RolesPermisos\AccesoConsultaRoles;
 
 class AuditoriaPolicy
 {
@@ -28,9 +28,6 @@ class AuditoriaPolicy
     private function puedeConsultarAuditoria(
         User $user
     ): bool {
-        return $user->hasAnyRole([
-            RoleEnum::ADMINISTRADOR->value,
-            RoleEnum::SUPERADMIN->value,
-        ]);
+        return app(AccesoConsultaRoles::class)->actorVigente($user) !== null;
     }
 }

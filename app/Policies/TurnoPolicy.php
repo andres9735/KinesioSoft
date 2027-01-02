@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Turno;
 use App\Models\User;
+use App\Services\RolesPermisos\ResolverPermisosEfectivos;
 use Illuminate\Database\Eloquent\Builder;
 
 class TurnoPolicy
@@ -17,15 +18,13 @@ class TurnoPolicy
     public function revisarDeclaracionSalud(User $user, int $turnoId): bool
     {
         return $this->consultarHistoriaClinica($user, $turnoId)
-            && User::query()->useWritePdo()->find($user->getAuthIdentifier())
-                ?->checkPermissionTo(self::PERMISO_REVISAR_DECLARACION, 'web') === true;
+            && app(ResolverPermisosEfectivos::class)->permite($user, self::PERMISO_REVISAR_DECLARACION);
     }
 
     public function abrirHistoriaClinica(User $user, int $turnoId): bool
     {
         return $this->consultarHistoriaClinica($user, $turnoId)
-            && User::query()->useWritePdo()->find($user->getAuthIdentifier())
-                ?->checkPermissionTo(self::PERMISO_ABRIR_HISTORIA_CLINICA, 'web') === true;
+            && app(ResolverPermisosEfectivos::class)->permite($user, self::PERMISO_ABRIR_HISTORIA_CLINICA);
     }
 
     public function consultarHistoriaClinica(User $user, int $turnoId): bool
@@ -39,7 +38,7 @@ class TurnoPolicy
 
         return $actual !== null
             && $actual->puedeAtenderComoKinesiologo()
-            && $actual->checkPermissionTo(self::PERMISO_CONSULTAR_HISTORIA_CLINICA, 'web')
+            && app(ResolverPermisosEfectivos::class)->permite($actual, self::PERMISO_CONSULTAR_HISTORIA_CLINICA)
             && Turno::query()->useWritePdo()->whereKey($turnoId)
                 ->whereHas('kinesiologa', fn (Builder $query) => $query->where('user_id', $actual->getKey()))
                 ->exists();

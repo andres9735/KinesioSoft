@@ -60,10 +60,9 @@
                                 class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
                             >
                                 <option value="">Todos</option>
-                                <option value="superadmin" {{ request('rol') === 'superadmin' ? 'selected' : '' }}>Superadmin</option>
-                                <option value="administrador" {{ request('rol') === 'administrador' ? 'selected' : '' }}>Administrador</option>
-                                <option value="kinesiologo" {{ request('rol') === 'kinesiologo' ? 'selected' : '' }}>Kinesiólogo</option>
-                                <option value="paciente" {{ request('rol') === 'paciente' ? 'selected' : '' }}>Paciente</option>
+                                @foreach ($rolesFiltro as $nombreRol)
+                                    <option value="{{ $nombreRol }}" @selected(request('rol') === $nombreRol)>{{ $nombreRol }}</option>
+                                @endforeach
                             </select>
                         </div>
 
@@ -181,6 +180,9 @@
                                                 Editar
                                             </a>
 
+                                            <a href="{{ route('usuarios.permisos-efectivos', $usuario->id) }}" class="text-sm text-indigo-700 underline">Permisos</a>
+                                            @if (auth()->id() !== $usuario->id)<a href="{{ route('usuarios.roles.edit', $usuario->id) }}" class="text-sm text-indigo-700 underline">Cambiar rol</a>@endif
+                                            @can('toggleActivo', $usuario)
                                             <form method="POST"
                                                   action="{{ route('usuarios.toggle-activo', $usuario) }}"
                                                   class="js-confirm-action"
@@ -201,6 +203,7 @@
                                                     {{ $usuario->activo ? 'Inactivar' : 'Activar' }}
                                                 </button>
                                             </form>
+                                            @endcan
                                         </div>
                                     </td>
                                 </tr>

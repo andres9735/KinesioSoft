@@ -1,4 +1,5 @@
 <x-app-layout>
+    @php($puedeGestionarCatalogos = app(\App\Services\RolesPermisos\ResolverPermisosEfectivos::class)->catalogos(auth()->user(), true, 'especialidades'))
     <x-slot name="header">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div class="space-y-1">
@@ -10,10 +11,12 @@
                 </p>
             </div>
 
-            <a href="{{ route('catalogos.especialidades.create') }}"
-               class="inline-flex items-center justify-center rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold uppercase tracking-widest text-white shadow-sm transition hover:bg-green-700">
-                Nueva especialidad
-            </a>
+            @if ($puedeGestionarCatalogos)
+                <a href="{{ route('catalogos.especialidades.create') }}"
+                   class="inline-flex items-center justify-center rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold uppercase tracking-widest text-white shadow-sm transition hover:bg-green-700">
+                    Nueva especialidad
+                </a>
+            @endif
         </div>
     </x-slot>
 
@@ -55,31 +58,35 @@
                                                class="inline-flex items-center rounded-md bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-200">
                                                 Consultar
                                             </a>
-                                            <a href="{{ route('catalogos.especialidades.edit', $especialidad) }}"
-                                               class="inline-flex items-center rounded-md bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100">
-                                                Editar
-                                            </a>
+                                            @if ($puedeGestionarCatalogos)
+                                                <a href="{{ route('catalogos.especialidades.edit', $especialidad) }}"
+                                                   class="inline-flex items-center rounded-md bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100">
+                                                    Editar
+                                                </a>
+                                            @endif
 
-                                            <form method="POST"
-                                                  action="{{ route($especialidad->activo ? 'catalogos.especialidades.inactivar' : 'catalogos.especialidades.reactivar', $especialidad) }}"
-                                                  class="js-confirm-action"
-                                                  data-confirm-title="{{ $especialidad->activo ? '¿Inactivar especialidad?' : '¿Reactivar especialidad?' }}"
-                                                  data-confirm-text="{{ $especialidad->activo
-                                                        ? 'La especialidad dejará de estar disponible para nuevas asignaciones, pero se conservará el historial relacionado.'
-                                                        : 'La especialidad volverá a estar disponible para su uso en el sistema.' }}"
-                                                  data-confirm-button="{{ $especialidad->activo ? 'Sí, inactivar' : 'Sí, reactivar' }}"
-                                                  data-cancel-button="Cancelar"
-                                                  data-confirm-icon="{{ $especialidad->activo ? 'warning' : 'question' }}">
-                                                @csrf
-                                                @method('PATCH')
+                                            @if ($puedeGestionarCatalogos)
+                                                <form method="POST"
+                                                      action="{{ route($especialidad->activo ? 'catalogos.especialidades.inactivar' : 'catalogos.especialidades.reactivar', $especialidad) }}"
+                                                      class="js-confirm-action"
+                                                      data-confirm-title="{{ $especialidad->activo ? '¿Inactivar especialidad?' : '¿Reactivar especialidad?' }}"
+                                                      data-confirm-text="{{ $especialidad->activo
+                                                            ? 'La especialidad dejará de estar disponible para nuevas asignaciones, pero se conservará el historial relacionado.'
+                                                            : 'La especialidad volverá a estar disponible para su uso en el sistema.' }}"
+                                                      data-confirm-button="{{ $especialidad->activo ? 'Sí, inactivar' : 'Sí, reactivar' }}"
+                                                      data-cancel-button="Cancelar"
+                                                      data-confirm-icon="{{ $especialidad->activo ? 'warning' : 'question' }}">
+                                                    @csrf
+                                                    @method('PATCH')
 
-                                                <button type="submit"
-                                                        class="inline-flex items-center rounded-md px-3 py-1.5 text-xs font-semibold transition {{ $especialidad->activo
-                                                            ? 'bg-red-50 text-red-700 hover:bg-red-100'
-                                                            : 'bg-green-50 text-green-700 hover:bg-green-100' }}">
-                                                    {{ $especialidad->activo ? 'Inactivar' : 'Reactivar' }}
-                                                </button>
-                                            </form>
+                                                    <button type="submit"
+                                                            class="inline-flex items-center rounded-md px-3 py-1.5 text-xs font-semibold transition {{ $especialidad->activo
+                                                                ? 'bg-red-50 text-red-700 hover:bg-red-100'
+                                                                : 'bg-green-50 text-green-700 hover:bg-green-100' }}">
+                                                        {{ $especialidad->activo ? 'Inactivar' : 'Reactivar' }}
+                                                    </button>
+                                                </form>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>
@@ -92,12 +99,14 @@
                                         >
                                             @if ($q === '' && $estado === 'todos')
                                             <div class="mt-6">
-                                                <a
-                                                    href="{{ route('catalogos.especialidades.create') }}"
-                                                    class="inline-flex items-center justify-center rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold uppercase tracking-widest text-white shadow-sm transition hover:bg-green-700"
-                                                >
-                                                    Crear primera especialidad
-                                                </a>
+                                                @if ($puedeGestionarCatalogos)
+                                                    <a
+                                                        href="{{ route('catalogos.especialidades.create') }}"
+                                                        class="inline-flex items-center justify-center rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold uppercase tracking-widest text-white shadow-sm transition hover:bg-green-700"
+                                                    >
+                                                        Crear primera especialidad
+                                                    </a>
+                                                @endif
                                             </div>
                                             @endif
                                         </x-catalogos.empty-state>
@@ -117,21 +126,25 @@
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <a href="{{ route('catalogos.especialidades.show', $especialidad) }}" class="rounded-md bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700">Consultar</a>
-                                <a href="{{ route('catalogos.especialidades.edit', $especialidad) }}" class="rounded-md bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700">Editar</a>
-                                <form method="POST"
-                                      action="{{ route($especialidad->activo ? 'catalogos.especialidades.inactivar' : 'catalogos.especialidades.reactivar', $especialidad) }}"
-                                      class="js-confirm-action"
-                                      data-confirm-title="{{ $especialidad->activo ? '¿Inactivar especialidad?' : '¿Reactivar especialidad?' }}"
-                                      data-confirm-text="{{ $especialidad->activo ? 'La especialidad dejará de estar disponible para nuevas asignaciones, pero se conservará el historial relacionado.' : 'La especialidad volverá a estar disponible para su uso en el sistema.' }}"
-                                      data-confirm-button="{{ $especialidad->activo ? 'Sí, inactivar' : 'Sí, reactivar' }}"
-                                      data-cancel-button="Cancelar"
-                                      data-confirm-icon="{{ $especialidad->activo ? 'warning' : 'question' }}">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" class="rounded-md px-3 py-1.5 text-xs font-semibold {{ $especialidad->activo ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700' }}">
-                                        {{ $especialidad->activo ? 'Inactivar' : 'Reactivar' }}
-                                    </button>
-                                </form>
+                                @if ($puedeGestionarCatalogos)
+                                    <a href="{{ route('catalogos.especialidades.edit', $especialidad) }}" class="rounded-md bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700">Editar</a>
+                                @endif
+                                @if ($puedeGestionarCatalogos)
+                                    <form method="POST"
+                                          action="{{ route($especialidad->activo ? 'catalogos.especialidades.inactivar' : 'catalogos.especialidades.reactivar', $especialidad) }}"
+                                          class="js-confirm-action"
+                                          data-confirm-title="{{ $especialidad->activo ? '¿Inactivar especialidad?' : '¿Reactivar especialidad?' }}"
+                                          data-confirm-text="{{ $especialidad->activo ? 'La especialidad dejará de estar disponible para nuevas asignaciones, pero se conservará el historial relacionado.' : 'La especialidad volverá a estar disponible para su uso en el sistema.' }}"
+                                          data-confirm-button="{{ $especialidad->activo ? 'Sí, inactivar' : 'Sí, reactivar' }}"
+                                          data-cancel-button="Cancelar"
+                                          data-confirm-icon="{{ $especialidad->activo ? 'warning' : 'question' }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="rounded-md px-3 py-1.5 text-xs font-semibold {{ $especialidad->activo ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700' }}">
+                                            {{ $especialidad->activo ? 'Inactivar' : 'Reactivar' }}
+                                        </button>
+                                    </form>
+                                @endif
                             </div>
                         </article>
                     @empty

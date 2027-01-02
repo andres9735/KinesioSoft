@@ -2,8 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\RoleEnum;
-use App\Models\User;
+use App\Services\RolesPermisos\RolesAsignablesService;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -29,18 +28,6 @@ class StoreUserRequest extends FormRequest
     public function rules(): array
     {
         $usuarioAutenticado = $this->user();
-
-        $rolesPermitidos = $usuarioAutenticado instanceof User
-            && $usuarioAutenticado->esSuperadmin()
-            ? [
-                RoleEnum::PACIENTE->value,
-                RoleEnum::KINESIOLOGO->value,
-                RoleEnum::ADMINISTRADOR->value,
-            ]
-            : [
-                RoleEnum::PACIENTE->value,
-                RoleEnum::KINESIOLOGO->value,
-            ];
 
         return [
             'name' => [
@@ -71,7 +58,8 @@ class StoreUserRequest extends FormRequest
 
             'rol' => [
                 'required',
-                Rule::in($rolesPermitidos),
+                'string',
+                Rule::in(array_keys(app(RolesAsignablesService::class)->listar($usuarioAutenticado))),
             ],
         ];
     }

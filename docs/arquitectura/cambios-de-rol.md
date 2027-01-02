@@ -1,5 +1,7 @@
 # Política de cambios de rol de KinesioSoft
 
+> **Vigencia para Gestión de Roles y Permisos, 30/11/2026:** el usuario ratificó un único rol por cuenta operativa. El diseño vigente del ABM y la enmienda de sus casos de uso están en [DT-03 del diseño técnico](../referencias/roles-permisos/KinesioSoft_Diseno_Tecnico_Consolidado_AT01-AT10.md#dt-03--un-único-rol-por-usuario). Un personalizado compatible podrá ser ese único rol, sin convertir a la cuenta en paciente, kinesiólogo o administrador. Las propuestas anteriores de canónico más complementarios quedan sustituidas. Las matrices de transiciones canónicas y los requisitos propuestos de este documento conservan su carácter de referencia: esta revisión no habilita promociones o degradaciones privilegiadas ni certifica su implementación. Los textos que enumeran cuatro roles describen los canónicos, no excluyen el catálogo personalizado previsto por el ABM.
+
 ## 1. Objetivo
 
 Este documento especifica las reglas funcionales, de seguridad e integridad aplicables a los cambios de rol de los usuarios de KinesioSoft.

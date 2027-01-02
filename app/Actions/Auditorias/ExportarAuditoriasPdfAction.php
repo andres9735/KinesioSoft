@@ -4,8 +4,8 @@ namespace App\Actions\Auditorias;
 
 use App\Enums\RoleEnum;
 use App\Models\User;
-use App\Services\AuditoriaService;
 use App\Services\Auditorias\AuditoriaQueryService;
+use App\Services\AuditoriaService;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 final class ExportarAuditoriasPdfAction
@@ -23,7 +23,6 @@ final class ExportarAuditoriasPdfAction
      *     evento?: string|null,
      *     actor?: string|null
      * }  $filtros
-     *
      * @return array{
      *     contenido: string,
      *     nombre_archivo: string,
@@ -36,9 +35,9 @@ final class ExportarAuditoriasPdfAction
     ): ?array {
         $filtrosActivos =
             $this->auditoriaQueryService
-            ->filtrosActivos(
-                $filtros
-            );
+                ->filtrosActivos(
+                    $filtros
+                );
 
         /*
          * El conjunto se fija antes de registrar la propia
@@ -47,12 +46,13 @@ final class ExportarAuditoriasPdfAction
          */
         $auditorias =
             $this->auditoriaQueryService
-            ->consultaFiltrada(
-                $filtrosActivos
-            )
-            ->orderByDesc('created_at')
-            ->orderByDesc('id')
-            ->get();
+                ->consultaFiltrada(
+                    $filtrosActivos,
+                    $exportador
+                )
+                ->orderByDesc('created_at')
+                ->orderByDesc('id')
+                ->get();
 
         /*
          * No existe una exportación válida si no hay
@@ -73,14 +73,11 @@ final class ExportarAuditoriasPdfAction
         );
 
         $rolExportador = match ($exportador->getRoleNames()->first()) {
-            RoleEnum::SUPERADMIN->value =>
-            'Superadministrador',
+            RoleEnum::SUPERADMIN->value => 'Superadministrador',
 
-            RoleEnum::ADMINISTRADOR->value =>
-            'Administrador',
+            RoleEnum::ADMINISTRADOR->value => 'Administrador',
 
-            default =>
-            'Sin rol administrativo',
+            default => 'Sin rol administrativo',
         };
 
         $pdf = Pdf::loadView(
@@ -166,10 +163,8 @@ final class ExportarAuditoriasPdfAction
             auditable: $exportador,
             valoresNuevos: [
                 'filtros' => $filtrosActivos,
-                'cantidad_registros' =>
-                $cantidadRegistros,
-                'nombre_archivo' =>
-                $nombreArchivo,
+                'cantidad_registros' => $cantidadRegistros,
+                'nombre_archivo' => $nombreArchivo,
             ],
             actor: $exportador
         );

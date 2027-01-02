@@ -1,4 +1,5 @@
 <x-app-layout>
+    @php($puedeGestionarCatalogos = app(\App\Services\RolesPermisos\ResolverPermisosEfectivos::class)->catalogos(auth()->user(), true))
     <x-slot name="header">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div class="space-y-1">
@@ -10,10 +11,12 @@
                 </p>
             </div>
 
-            <a href="{{ route('catalogos.titulos.create') }}"
-               class="inline-flex items-center justify-center rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold uppercase tracking-widest text-white shadow-sm transition hover:bg-green-700">
-                Nuevo título
-            </a>
+            @if ($puedeGestionarCatalogos)
+                <a href="{{ route('catalogos.titulos.create') }}"
+                   class="inline-flex items-center justify-center rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold uppercase tracking-widest text-white shadow-sm transition hover:bg-green-700">
+                    Nuevo título
+                </a>
+            @endif
         </div>
     </x-slot>
 
@@ -55,31 +58,35 @@
                                                class="inline-flex items-center rounded-md bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-200">
                                                 Consultar
                                             </a>
-                                            <a href="{{ route('catalogos.titulos.edit', $titulo) }}"
-                                               class="inline-flex items-center rounded-md bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100">
-                                                Editar
-                                            </a>
+                                            @if ($puedeGestionarCatalogos)
+                                                <a href="{{ route('catalogos.titulos.edit', $titulo) }}"
+                                                   class="inline-flex items-center rounded-md bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100">
+                                                    Editar
+                                                </a>
+                                            @endif
 
-                                            <form method="POST"
-                                                  action="{{ route($titulo->activo ? 'catalogos.titulos.inactivar' : 'catalogos.titulos.reactivar', $titulo) }}"
-                                                  class="js-confirm-action"
-                                                  data-confirm-title="{{ $titulo->activo ? '¿Inactivar título profesional?' : '¿Reactivar título profesional?' }}"
-                                                  data-confirm-text="{{ $titulo->activo
-                                                        ? 'El título profesional dejará de estar disponible para nuevos formularios.'
-                                                        : 'El título profesional volverá a estar disponible para su uso.' }}"
-                                                  data-confirm-button="{{ $titulo->activo ? 'Sí, inactivar' : 'Sí, reactivar' }}"
-                                                  data-cancel-button="Cancelar"
-                                                  data-confirm-icon="{{ $titulo->activo ? 'warning' : 'question' }}">
-                                                @csrf
-                                                @method('PATCH')
+                                            @if ($puedeGestionarCatalogos)
+                                                <form method="POST"
+                                                      action="{{ route($titulo->activo ? 'catalogos.titulos.inactivar' : 'catalogos.titulos.reactivar', $titulo) }}"
+                                                      class="js-confirm-action"
+                                                      data-confirm-title="{{ $titulo->activo ? '¿Inactivar título profesional?' : '¿Reactivar título profesional?' }}"
+                                                      data-confirm-text="{{ $titulo->activo
+                                                            ? 'El título profesional dejará de estar disponible para nuevos formularios.'
+                                                            : 'El título profesional volverá a estar disponible para su uso.' }}"
+                                                      data-confirm-button="{{ $titulo->activo ? 'Sí, inactivar' : 'Sí, reactivar' }}"
+                                                      data-cancel-button="Cancelar"
+                                                      data-confirm-icon="{{ $titulo->activo ? 'warning' : 'question' }}">
+                                                    @csrf
+                                                    @method('PATCH')
 
-                                                <button type="submit"
-                                                        class="inline-flex items-center rounded-md px-3 py-1.5 text-xs font-semibold transition {{ $titulo->activo
-                                                            ? 'bg-red-50 text-red-700 hover:bg-red-100'
-                                                            : 'bg-green-50 text-green-700 hover:bg-green-100' }}">
-                                                    {{ $titulo->activo ? 'Inactivar' : 'Reactivar' }}
-                                                </button>
-                                            </form>
+                                                    <button type="submit"
+                                                            class="inline-flex items-center rounded-md px-3 py-1.5 text-xs font-semibold transition {{ $titulo->activo
+                                                                ? 'bg-red-50 text-red-700 hover:bg-red-100'
+                                                                : 'bg-green-50 text-green-700 hover:bg-green-100' }}">
+                                                        {{ $titulo->activo ? 'Inactivar' : 'Reactivar' }}
+                                                    </button>
+                                                </form>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>
@@ -92,12 +99,14 @@
                                         >
                                             @if ($q === '' && $estado === 'todos')
                                             <div class="mt-6">
-                                                <a
-                                                    href="{{ route('catalogos.titulos.create') }}"
-                                                    class="inline-flex items-center justify-center rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold uppercase tracking-widest text-white shadow-sm transition hover:bg-green-700"
-                                                >
-                                                    Crear primer título profesional
-                                                </a>
+                                                @if ($puedeGestionarCatalogos)
+                                                    <a
+                                                        href="{{ route('catalogos.titulos.create') }}"
+                                                        class="inline-flex items-center justify-center rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold uppercase tracking-widest text-white shadow-sm transition hover:bg-green-700"
+                                                    >
+                                                        Crear primer título profesional
+                                                    </a>
+                                                @endif
                                             </div>
                                             @endif
                                         </x-catalogos.empty-state>
@@ -117,21 +126,25 @@
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <a href="{{ route('catalogos.titulos.show', $titulo) }}" class="rounded-md bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700">Consultar</a>
-                                <a href="{{ route('catalogos.titulos.edit', $titulo) }}" class="rounded-md bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700">Editar</a>
-                                <form method="POST"
-                                      action="{{ route($titulo->activo ? 'catalogos.titulos.inactivar' : 'catalogos.titulos.reactivar', $titulo) }}"
-                                      class="js-confirm-action"
-                                      data-confirm-title="{{ $titulo->activo ? '¿Inactivar título profesional?' : '¿Reactivar título profesional?' }}"
-                                      data-confirm-text="{{ $titulo->activo ? 'El título profesional dejará de estar disponible para nuevos formularios.' : 'El título profesional volverá a estar disponible para su uso.' }}"
-                                      data-confirm-button="{{ $titulo->activo ? 'Sí, inactivar' : 'Sí, reactivar' }}"
-                                      data-cancel-button="Cancelar"
-                                      data-confirm-icon="{{ $titulo->activo ? 'warning' : 'question' }}">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" class="rounded-md px-3 py-1.5 text-xs font-semibold {{ $titulo->activo ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700' }}">
-                                        {{ $titulo->activo ? 'Inactivar' : 'Reactivar' }}
-                                    </button>
-                                </form>
+                                @if ($puedeGestionarCatalogos)
+                                    <a href="{{ route('catalogos.titulos.edit', $titulo) }}" class="rounded-md bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700">Editar</a>
+                                @endif
+                                @if ($puedeGestionarCatalogos)
+                                    <form method="POST"
+                                          action="{{ route($titulo->activo ? 'catalogos.titulos.inactivar' : 'catalogos.titulos.reactivar', $titulo) }}"
+                                          class="js-confirm-action"
+                                          data-confirm-title="{{ $titulo->activo ? '¿Inactivar título profesional?' : '¿Reactivar título profesional?' }}"
+                                          data-confirm-text="{{ $titulo->activo ? 'El título profesional dejará de estar disponible para nuevos formularios.' : 'El título profesional volverá a estar disponible para su uso.' }}"
+                                          data-confirm-button="{{ $titulo->activo ? 'Sí, inactivar' : 'Sí, reactivar' }}"
+                                          data-cancel-button="Cancelar"
+                                          data-confirm-icon="{{ $titulo->activo ? 'warning' : 'question' }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="rounded-md px-3 py-1.5 text-xs font-semibold {{ $titulo->activo ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700' }}">
+                                            {{ $titulo->activo ? 'Inactivar' : 'Reactivar' }}
+                                        </button>
+                                    </form>
+                                @endif
                             </div>
                         </article>
                     @empty
